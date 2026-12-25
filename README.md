@@ -25,6 +25,11 @@ Open `http://<board-ip>:8088/`. In **Model Hub**, search for
 `resnet50-v2-7`, select **Download to device**, then **Run example**.
 The sample photo should return **Egyptian cat**.
 
+On an RK3588 host with provisioned RK1820 cards, select the host or an
+accelerator in multi-stream detection, open-vocabulary detection and pose
+estimation. This preview requires a matching PCIe driver, firmware and
+container access to the card devices. Download compatible models first.
+
 ## 2. Use the native SDK
 
 Follow the [native SDK guide](sdk/README.md) to inspect a model in C or

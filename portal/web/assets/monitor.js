@@ -636,7 +636,11 @@
     if (usage) {
       const sample = live ? samples.at(-1) : null;
       const metrics = [["CPU",sample?.cpu.percent],["RAM",sample?.memory.percent]];
-      if (sample && hasNpuCores(sample)) {
+      if (usage.dataset.device === "rk1820") {
+        for (const [index, device] of (sample?.accelerators?.devices || []).entries()) {
+          metrics.push(["RK1820 · " + t("卡 ", "Card ") + index, device.percent]);
+        }
+      } else if (sample && hasNpuCores(sample)) {
         sample.npu.cores.forEach((value,i)=>metrics.push(["NPU "+i,value]));
       } else metrics.push(["NPU",sample?.npu.percent]);
       if (usage.dataset.layout !== metrics.map(([label])=>label).join(",")) {

@@ -10,11 +10,18 @@ and increment the internal build number for each update. The host uses the
 build number to prevent downgrades. The runtime tag changes only when the
 runtime itself changes.
 
+Prepare the demo videos once with `./release/prepare-videos.sh` using curl,
+FFmpeg with libx264 and ffprobe. The script cuts four silent 720p30 samples
+from [Huu Huynh's street footage](https://www.pexels.com/video/25947490/).
+To use existing H.264 clips at their own frame rates, pass a directory
+containing `shibuya-00.mp4` through `shibuya-03.mp4` as the first argument.
+The files stay outside Git. Live cameras keep their own frame rates.
+
 ```bash
 IMAGE=ghcr.io/mixtile-rockchip/mixtile-ai-kit
-VERSION=0.1.0
-BUILD=8
-RUNTIME="$IMAGE:runtime-0.1.0"
+VERSION=0.2.0
+BUILD=9
+RUNTIME="$IMAGE:runtime-0.2.0"
 python3 -B -m unittest discover -s tests
 docker buildx build --platform linux/arm64 --load --network=none \
   --build-arg RUNTIME="$RUNTIME" --build-arg VERSION="$VERSION" \
@@ -32,10 +39,10 @@ Replace the placeholder below with its 64 lowercase hexadecimal digits.
 
 ```json
 {
-  "version": "0.1.0",
-  "build": 8,
+  "version": "0.2.0",
+  "build": 9,
   "digest": "sha256:<digest>",
-  "notes": "First release for RK3568 and RK3588."
+  "notes": "Source-rate video previews and RK1820 vision examples."
 }
 ```
 

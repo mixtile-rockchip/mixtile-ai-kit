@@ -334,6 +334,7 @@ window.rk1820Apps = (() => {
 
   const samples = {
     vision: "Describe this picture in one sentence.",
+    grounding: "coffee cup",
     translate: "Good morning. The train leaves in ten minutes.",
     embedding: "The café serves fresh coffee each morning.",
     rerank: "What is the capital of France?",
@@ -374,6 +375,28 @@ window.rk1820Apps = (() => {
     const pcm = Int16Array.from(channel.subarray(0, 12 * 16000), v => Math.min(32767, Math.max(-32768, v * 32768)));
     return encode(new Blob([pcm]));
   }
+  async function drawBoxes(preview, output, boxes, label) {
+    await preview.decode();
+    const canvas = document.createElement("canvas");
+    const w = canvas.width = preview.naturalWidth, h = canvas.height = preview.naturalHeight;
+    const ctx = canvas.getContext("2d");
+    ctx.drawImage(preview, 0, 0);
+    const size = Math.max(14, Math.round(w / 42));
+    ctx.lineWidth = Math.max(2, size / 6);
+    ctx.font = "bold " + size + "px sans-serif";
+    for (const box of boxes) {
+      const [x, y, right, bottom] = box.map((value,i) => value * (i % 2 ? h : w) / 1000);
+      ctx.strokeStyle = ctx.fillStyle = "#00e6a1";
+      ctx.strokeRect(x, y, right - x, bottom - y);
+      const width = Math.min(w, ctx.measureText(label).width + 12);
+      const left = Math.min(x, w - width), top = Math.max(0, y - size - 8);
+      ctx.fillRect(left, top, width, size + 8);
+      ctx.fillStyle = "#05251e";
+      ctx.fillText(label, left + 6, top + size, width - 12);
+    }
+    output.src = canvas.toDataURL("image/jpeg", .94);
+    output.hidden = false;
+  }
   function mount(host, row, signal) {
     const task = row.task, photo = row.category === "Vision", audio = task === "asr";
     const page = document.createElement("div");
@@ -394,13 +417,14 @@ window.rk1820Apps = (() => {
     const {model, placement, prompt, upload, language, passage} = fields;
     const status = $('[role="status"]'), submit = $(".primary"), result = $("pre");
     const preview = photo ? $("img") : $("audio"), output = $("section img"), save = $("section a");
+    const hint = $("section p");
     $("a").href = "#examples/" + row.category.toLowerCase();
     $(".rk-source").hidden = !photo && !audio;
     $("img").hidden = !photo;
     $("audio").hidden = !audio;
     upload.accept = photo ? "image/jpeg,image/png,image/webp" : "audio/*";
     if (photo) {
-      $(".rk-picks").after($(".rk-row"));
+      if (!samples[task]) $(".rk-picks").after($(".rk-row"));
       enableZoom(preview, signal);
       enableZoom(output, signal);
     }
@@ -409,6 +433,7 @@ window.rk1820Apps = (() => {
     language.parentElement.hidden = task !== "translate";
     for (const name of ["Chinese", "English", "German", "French", "Spanish", "Japanese"]) language.add(new Option(name, name));
     prompt.parentElement.hidden = !samples[task];
+    if (task === "grounding") prompt.rows = 2;
     prompt.value = samples[task] || "";
     passage.parentElement.hidden = task !== "rerank";
     for (const name of row.choices) model.add(new Option(name, name));
@@ -417,7 +442,7 @@ window.rk1820Apps = (() => {
     const clear = () => {
       if (download) URL.revokeObjectURL(download);
       save.hidden = output.hidden = true;
-      $("section p").hidden = false;
+      hint.hidden = false;
       result.textContent = "";
       result.hidden = true;
     };
@@ -473,7 +498,7 @@ window.rk1820Apps = (() => {
       for (const control of fields) control.disabled = true;
       status.textContent = t("运行中…", "Running…");
       result.hidden = false;
-      $("section p").hidden = true;
+      hint.hidden = true;
       result.textContent = t("正在加载模型并推理…", "Loading model and running inference…");
       try {
         let input = prompt.value.trim();
@@ -488,8 +513,14 @@ window.rk1820Apps = (() => {
         } else if (photo && task !== "ocr") body.image = row.sample.file;
         if (signal.aborted) return;
         token = body.token;
-        const value = await cardApi("/run", body, signal);
-        result.textContent = value.model + " · " + cardResult(value, data.devices) + "\n\n" + value.text;
+        const locate = task === "grounding";
+        const value = await cardApi(locate ? "/grounding" : "/run", body, signal);
+        let text = value.text;
+        if (locate) {
+          await drawBoxes(preview, output, value.boxes, input);
+          text = value.boxes.length ? input + " × " + value.boxes.length : t("未找到目标。", "No matching objects.");
+        }
+        result.textContent = value.model + " · " + cardResult(value, data.devices) + "\n\n" + text;
         if (value.png) {
           output.src = "data:image/png;base64," + value.png;
           output.hidden = false;
@@ -523,13 +554,14 @@ window.rk1820Apps = (() => {
       language.parentElement.firstChild.textContent = t("目标语言","Target language");
       passage.parentElement.firstChild.textContent = t("候选段落","Passage");
       prompt.parentElement.firstChild.textContent = task === "vision" ? t("问题","Question") :
+        task === "grounding" ? t("目标描述", "Object description") :
         task === "rerank" ? t("查询","Query") : t("文本","Text");
       $("small").textContent = audio ? t("仅转写前 12 秒，流式模型会分块处理。","Only the first 12 seconds are transcribed. Streaming models process the clip in chunks.") : "";
       $("img").alt = t("放大输入图片","Enlarge input image");
       output.alt = t("放大结果图片","Enlarge result image");
       $(".rk-source button").textContent = t("使用样例","Use sample");
       $("h2").textContent = t("推理结果","Result");
-      $("section p").textContent = t("运行模型后，结果将显示在这里。","Run the model to see the result.");
+      hint.textContent = t("运行模型后，结果将显示在这里。","Run the model to see the result.");
       save.textContent = t("下载向量","Download vector");
       configure(false);
     });
@@ -545,6 +577,8 @@ window.rk1820Apps = (() => {
   };
   const categories = {Vision:"视觉应用", Audio:"音频应用", Language:"语言应用"};
   const tasks = {
+    video:["多路视频目标检测","选择最多四路样例或 RTSP 视频。每路由指定卡持续检测行人。","开始预览"],
+    grounding:["开放词汇目标检测","选择图片并描述要查找的目标。","定位目标"],
     classify:["图像分类","查看图片最可能所属的五个 ImageNet 类别。","识别类别"],
     detect:["图片目标检测","识别图片中的物体并标注检测框。","检测目标"],
     segment:["实例分割","用不同颜色标出图片中的各个目标。","分割图片"],
@@ -558,6 +592,10 @@ window.rk1820Apps = (() => {
     intent:["文本分类","根据主题对客服请求进行分类。","分类"]
   };
   function describe(row) {
+    if (row.id === "video") return {title:t(tasks.video[0], row.title),
+      description:t(tasks.video[1], "Detect people on up to four sample or RTSP streams. Each input runs on one selected card.")};
+    if (row.id === "pose") return {title:t(tasks.pose[0], row.title),
+      description:t("从视频或照片中估计每个人的 17 个人体关键点。", "Estimate 17 body keypoints per person in a video or photo.")};
     const [title, description, action] = tasks[row.task] || [row.title, row.description, row.action];
     return {title:t(title, row.title), description:t(description, row.description), action:t(action, row.action)};
   }
@@ -569,8 +607,8 @@ window.rk1820Apps = (() => {
     const params = new URLSearchParams(hash.split("?")[1]);
     const device = params.get("device");
     if (path.split("/")[1] !== item.id) return "rk1820";
-    if (path.split("/")[2]) return "rk3588";
     if (Object.hasOwn(item.targets, device)) return device;
+    if (path.split("/")[2]) return "rk3588";
     return params.has("model") ? "rk3588" : "rk1820";
   }
   function availability(row) {
@@ -579,6 +617,69 @@ window.rk1820Apps = (() => {
   }
   function summary(item) {
     return Object.entries(item.targets).map(([key, row]) => key.toUpperCase() + " " + availability(row)).join("  ·  ");
+  }
+  function videoPicker(row, host, signal) {
+    const model = document.createElement("select"), placement = document.createElement("select");
+    host.className = "rk-video-controls";
+    host.append(model, placement);
+    model.name = "model";
+    placement.name = "placement";
+    for (const name of row.choices) model.add(new Option(name, name));
+    if (row.choices.includes(query().get("rk1820"))) model.value = query().get("rk1820");
+    let devices = [], timer, running = false, assigned = [];
+    const update = () => {
+      model.setAttribute("aria-label", t("模型", "Model"));
+      placement.setAttribute("aria-label", t("RK1820 卡位", "RK1820 placement"));
+      if (!running) {
+        configurePlacement(placement, devices, row.task === "video" ? [1, 2] : [1], false);
+      } else if (assigned.length && placement.selectedOptions[0]) {
+        placement.selectedOptions[0].textContent = assigned.map(bus => {
+          const i = devices.findIndex(d => d.bus === bus);
+          return i < 0 ? bus : cardName(i);
+        }).join(" + ") + " · " + stateLabel("Running");
+        delete placement.dataset.options;
+      }
+    };
+    async function refresh() {
+      try {
+        devices = (await cardApi("", null, signal)).devices;
+        update();
+      } catch {
+        devices = [];
+        update();
+      } finally {
+        if (!signal.aborted) timer = setTimeout(refresh, 2500);
+      }
+    }
+    localize(signal, update);
+    refresh();
+    signal.addEventListener("abort", () => clearTimeout(timer), {once:true});
+    return {
+      set assigned(buses) {
+        assigned = buses;
+        update();
+      },
+      set disabled(value) {
+        running = model.disabled = placement.disabled = value;
+        if (!running) {
+          assigned = [];
+          update();
+        }
+      },
+      accelerator(inputs) {
+        const option = placement.selectedOptions[0];
+        if (!option || option.disabled) throw Error("Select an available RK1820 card.");
+        const {cards, devices} = newRun(model.value, "", placement.value);
+        if ((cards || devices.length) > inputs) {
+          throw Error("Select one card for a single video input.");
+        }
+        return {model:model.value, cards, devices};
+      },
+      cardLabel(bus) {
+        const index = devices.findIndex(d => d.bus === bus);
+        return index >= 0 ? cardName(index) : "";
+      }
+    };
   }
   function selector(item, selected, signal) {
     const section = document.createElement("section");
@@ -589,13 +690,15 @@ window.rk1820Apps = (() => {
     const labels = [];
     for (const [device, row] of Object.entries(item.targets)) {
       const link = document.createElement("a"), detail = document.createElement("small");
-      link.href = "#examples/" + item.id + "?device=" + device;
+      const photo = item.id === "pose" && location.hash.split("?")[0].endsWith("/photo");
+      link.href = "#examples/" + item.id + (photo ? "/photo" : "") + "?device=" + device;
       link.dataset.device = device;
       link.append(device.toUpperCase(), detail);
       if (selected === device) link.setAttribute("aria-current", "page");
       labels.push(() => {
         let input = "";
-        if (item.id === "pose") input = device === "rk3588" ? t("图片、视频、RTSP", "Image, video, RTSP") : t("仅图片", "Images only");
+        if (item.id === "pose") input = row.rtsp ? t("图片、视频、RTSP", "Image, video, RTSP") : t("仅图片", "Images only");
+        if (item.id === "video") input = t("最多 4 路 RTSP", "Up to 4 RTSP inputs");
         if (item.id === "asr") input = device === "rk3588" ? t("音频、RTSP", "Audio, RTSP") : t("前 12 秒", "First 12 s");
         detail.textContent = [availability(row), input].filter(Boolean).join(" · ");
       });
@@ -629,7 +732,7 @@ window.rk1820Apps = (() => {
       if (event.key === "Enter" || event.key === " ") { event.preventDefault(); img.click(); }
     };
   }
-  return {useChat, mount, placements, speed, messagePhoto, selector,
+  return {useChat, mount, placements, speed, messagePhoto, selector, videoPicker,
           free, options, configurePlacement, newRun, cardApi, cardResult,
           describe, targetFor, summary, cardName, stateLabel, freeLabel};
 })();

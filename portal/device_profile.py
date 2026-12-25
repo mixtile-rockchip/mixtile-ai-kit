@@ -10,7 +10,7 @@ from app_choices import VISION, application_card, options_for_apps
 
 TARGET = os.environ.get("AI_CENTER_DETECTED_SOC", "")
 APP_TASKS = {app: spec[0] for app, spec in VISION.items()}
-APP_TASKS.update({task: task for task in ("pose", "ocr", "asr", "translate", "embedding", "rerank")})
+APP_TASKS.update({task: task for task in ("video", "grounding", "pose", "ocr", "asr", "translate", "embedding", "rerank")})
 
 
 def resolve(rows, records, catalog, chip, project=None):
@@ -74,7 +74,9 @@ def capabilities(project, web):
             if default_chat():
                 chat[0]["model"] = "RK3588 · RK1820"
         host = [dict(c, model=chip + " · " + c["model"]) for c in cards if c["id"] != "chat"]
-        cards = chat + group_applications(host, catalog())
+        from rk1820_models import installed
+        from rk1820_vision import extend_catalog
+        cards = chat + group_applications(host, extend_catalog(host, catalog(), installed()))
     if project and os.getenv("AI_CENTER_UI_ONLY") != "1":
         cards.extend(applications(project))
     return dict(items=cards, packages={}, worker_cancel=False, ui_only=os.getenv("AI_CENTER_UI_ONLY")=="1"), bindings
@@ -97,7 +99,7 @@ def render_page(web, caps):
             page = page.replace("</body>", '<script defer src="/assets/rk1820-runtime.js?v=2"></script>'
                                 '<script defer src="/assets/rk1820.js?v=8"></script></body>')
     scripts = "workspace|model-lab|hub-downloads|rk1820(?:-apps|-runtime)?|demos/examples|chat-settings|platform|locale|developer-releases|settings|docs-center|sdk-panel|monitor|access|quick-jump"
-    page = re.sub(rf"(/assets/(?:{scripts})\.(?:js|css))\?v=[\w.-]+", r"\1?v=hub-2", page)
+    page = re.sub(rf"(/assets/(?:{scripts})\.(?:js|css))\?v=[\w.-]+", r"\1?v=0.2.0", page)
     active = {c["category"] for c in caps["items"]}
     for category in {"Vision", "Language", "Audio"} - active:
         attr = f'data-category="{category}"'
@@ -175,6 +177,14 @@ def handle(handler, project, web):
         import model_packages
         return model_packages.handle(handler, project, path, send)
     if path == "/api/rk1820" or path.startswith("/api/rk1820/"):
+        if handler.command == "POST" and has_rk1820() and os.getenv("AI_CENTER_UI_ONLY") != "1":
+            if path == "/api/rk1820/grounding":
+                from rk1820_vision import grounding
+                return grounding(handler, send)
+            if path in ("/api/rk1820/video/start", "/api/rk1820/pose/start"):
+                import portal_video
+                portal_video.dispatch(handler, "POST", "start", path.split("/")[3], accelerator=True)
+                return True
         import rk1820_jobs
         return rk1820_jobs.handle(handler, path, send)
     if path == "/api/chat/session" or (path == "/api/chat" and "X-Chat-Session" in handler.headers):

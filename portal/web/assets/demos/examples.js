@@ -62,6 +62,8 @@
     if (error.zh) return report(error.zh, error.message, "error");
     const text = String(error.message || "");
     const known = [
+      [/one card for a single/i, "单路视频请选择一张卡。", "Select one card for a single video input."],
+      [/free RK1820|available RK1820|selected card/i, "请选择空闲的 RK1820 卡。", "Select an available RK1820 card."],
       [/12 megapixels/i, "请使用不超过 1200 万像素的 JPEG、PNG 或 WebP 图片。", "Use a JPEG, PNG or WebP photo up to 12 megapixels."],
       [/megapixels/i, "请使用不超过 2500 万像素的 JPEG、PNG 或 WebP 图片。", "Use a JPEG, PNG or WebP photo up to 25 megapixels."],
       [/storage|disk space|no space/i, "存储空间不足，请检查可用空间后重试。", "Check available storage and try again."],
@@ -296,7 +298,7 @@
         title.textContent = titleFor(row);
         description.textContent = descriptionFor(row);
         if (row.rtsp && row.state !== "docs") card.querySelector(".ex-stream-tag").textContent =
-          (row.targets ? "RK3588 · " : "") + t(streamNames[row.id], row.rtsp);
+          (row.targets && !row.targets.rk1820.rtsp ? "RK3588 · " : "") + t(streamNames[row.id], row.rtsp);
         if (row.targets) card.querySelector(".ex-meta span").textContent = window.rk1820Apps.summary(row);
       }
       filter();
@@ -386,8 +388,8 @@
     wall.append(emptyWall);
     previewPane.append(panelTitle("play","视频预览","Preview",signal), wall, totals);
 
-    if (!pose) window.videoTasks?.editor(pane.parentElement, slots, signal);
-    let activePreview, timer, pictureURL, latestStats;
+    if (!pose && !picker.accelerator) window.videoTasks?.editor(pane.parentElement, slots, signal);
+    let activePreview, pictureURL, latestStats;
     const previewLabel = () => activePreview ? t("停止预览", "Stop preview") : t("开始预览", "Start preview");
     function posterLabel(index, external) {
       return t("输入 ", "Input ") + index + (external ? t(" · RTSP 视频", " · RTSP stream") : t(" · 样例", " · Sample"));
@@ -471,6 +473,8 @@
           const rates = t("输入 ", "Input ") + fps(stream.source_fps) + " · "
             + t("分析 ", "Analysis ") + fps(stream.analysis_fps) + " FPS";
           const details = [rates];
+          const card = picker.cardLabel?.(stream.device);
+          if (card) details.push(card);
           if (Number.isInteger(stream.dropped_frames)) details.push(t("丢帧 ", "Dropped ") + stream.dropped_frames);
           if (stream.reconnects) details.push(t("重连 ", "Reconnects ") + stream.reconnects);
           line.textContent = stream.analyzed_frames ? details.join(" · ") : t("正在连接…", "Connecting…");
@@ -487,7 +491,6 @@
       activePreview = undefined;
       resetStats();
       showPosters();
-      clearTimeout(timer);
       old?.controller.abort();
       if (!old?.session) return;
       const response = await fetch(api + "stop", {
@@ -502,36 +505,35 @@
     }, {once: true});
 
     async function refresh(preview) {
-      const started = performance.now();
       const options = {
         cache: "no-store", signal: preview.controller.signal, headers: {"X-Preview-Session": preview.session},
       };
       try {
-        const frame = await fetch(api + "frame", options);
-        if (!frame.ok) throw issue("预览已结束，请重新启动。", "Preview ended. Start it again.");
-        if (frame.status === 200) {
+        // The server waits for a new JPEG. Only one frame request is in flight.
+        while (preview === activePreview) {
+          if (performance.now() >= preview.nextStats && !preview.readingStats) {
+            preview.nextStats = performance.now() + 1000;
+            preview.readingStats = true;
+            fetch(api + "stats", options)
+              .then(response => response.ok ? response.json() : null)
+              .then(data => { if (data && preview === activePreview) showStats(data); })
+              .catch(() => {}) // A missed metric must not interrupt playback.
+              .finally(() => { preview.readingStats = false; });
+          }
+          const frame = await fetch(api + "frame", options);
+          if (!frame.ok) throw issue("预览已结束，请重新启动。", "Preview ended. Start it again.");
+          if (frame.status === 202) continue;
           const blob = await frame.blob();
           if (preview !== activePreview) return;
           const previous = pictureURL;
           pictureURL = URL.createObjectURL(blob);
           picture.src = pictureURL;
           if (previous) URL.revokeObjectURL(previous);
-          posters.hidden = true;
-          picture.hidden = false;
-          report("正在预览", "Preview running", "success");
-        }
-        if (started >= preview.nextStats) {
-          preview.nextStats = started + 1000;
-          const response = await fetch(api + "stats", options);
-          if (response.status === 410) throw issue("预览已结束，请重新启动。", "Preview ended. Start it again.");
-          if (response.ok) {
-            const data = await response.json();
-            if (preview === activePreview) showStats(data);
+          if (picture.hidden) {
+            posters.hidden = true;
+            picture.hidden = false;
+            report("正在预览", "Preview running", "success");
           }
-        }
-        if (preview === activePreview) {
-          const delay = Math.max(0, 1000 / 15 - (performance.now() - started));
-          timer = setTimeout(() => refresh(preview), delay);
         }
       } catch (error) {
         if (preview !== activePreview) return;
@@ -592,14 +594,17 @@
       const preview = {controller: new AbortController(), session: undefined, nextStats: 0};
       activePreview = preview;
       try {
-        const response = await fetch(api + "start", {
+        const card = picker.accelerator?.(count);
+        const response = await fetch(card ? "/api/rk1820/" + kind + "/start" : api + "start", {
           method: "POST", signal: preview.controller.signal,
-          headers: {...window.applicationModels.headers(picker.value), "Content-Type": "application/json"}, body: JSON.stringify({sources}),
+          headers: {...(card ? {} : window.applicationModels.headers(picker.value)), "Content-Type": "application/json"},
+          body: JSON.stringify({sources, ...card}),
         });
         const data = await response.json();
         if (!response.ok) throw Error(data.error || "Could not start preview.");
         if (preview !== activePreview) return;
         preview.session = data.session;
+        if (card) picker.assigned = data.devices;
         run.textContent = t("停止预览", "Stop preview");
         refresh(preview);
       } catch (error) {
@@ -1165,7 +1170,20 @@
     panel.append(status);
     return panel;
   }
-  function details(row,signal,notice) {
+  function poseViews(photo, device, signal) {
+    const views = node("nav", "", "ex-tools ex-pose-views");
+    const query = device ? "?device=" + device : "";
+    const video = link("Video", "#examples/pose" + query);
+    const image = link("Photo", "#examples/pose/photo" + query);
+    localize(signal, () => {
+      video.textContent = t("视频", "Video");
+      image.textContent = t("图片", "Photo");
+    });
+    (photo ? image : video).setAttribute("aria-current", "page");
+    views.append(video, image);
+    return views;
+  }
+  function details(row,signal,notice,device) {
     const back = link("", "#examples/" + row.category.toLowerCase(), "ex-back");
     const head = node("div", "", "ex-head"), heading = node("h1");
     const model = node("span","","ex-meta");
@@ -1173,9 +1191,10 @@
     const headActions = node("div", "", "ex-heading-actions");
     headActions.append(model);
     model.replaceChildren(icon("chip"));
-    const picker = window.appChoices.picker(row, model, signal);
+    const picker = device === "rk1820" ? window.rk1820Apps.videoPicker(row, model, signal)
+                                       : window.appChoices.picker(row, model, signal);
     if (row.id === "classification") headActions.append(classifierLink(signal));
-    if (row.id !== "ocr") {
+    if (row.id !== "ocr" && device !== "rk1820") {
       const docs = link("", guideURL(row), "ex-action ex-guide");
       localize(signal, () => docs.replaceChildren(icon("book"), t("使用文档", "Guide")));
       headActions.append(docs);
@@ -1206,6 +1225,7 @@
     if (capabilities.ui_only) return;
     const usage = node("footer", "", "ex-usage");
     usage.id = "example-usage";
+    if (device === "rk1820") usage.dataset.device = device;
     const usageLabels = ["CPU", "RAM", "NPU"];
     for (const label of usageLabels) {
       const item = node("span", label + " ");
@@ -1218,17 +1238,8 @@
       return;
     }
     if (row.id === "pose") {
-      const photo = location.hash.split("/")[2] === "photo";
-      const views = node("nav", "", "ex-tools ex-pose-views");
-      const video = link("Video", "#examples/pose");
-      const image = link("Photo", "#examples/pose/photo");
-      localize(signal, () => {
-        video.textContent = t("视频", "Video");
-        image.textContent = t("图片", "Photo");
-      });
-      (photo ? image : video).setAttribute("aria-current", "page");
-      views.append(video, image);
-      body.before(views);
+      const photo = location.hash.split("?")[0].split("/")[2] === "photo";
+      body.before(poseViews(photo, device, signal));
       if (!photo) {
         showVideo(pane, signal, row, picker);
         return;
@@ -1629,7 +1640,15 @@
         });
       }
       if (row?.mode === "package") return window.modelPackages.mount(host, row, signal);
-      if (row?.mode === "rk1820") return window.rk1820Apps.mount(host, row, signal);
+      if (row?.mode === "rk1820") {
+        const pose = row.task === "pose" && row.rtsp;
+        if (row.task === "video" || (pose && path.split("/")[2] !== "photo")) {
+          return details({...row, id:row.task}, signal, notice, "rk1820");
+        }
+        window.rk1820Apps.mount(host, row, signal);
+        if (pose) host.querySelector("form").before(poseViews(true, "rk1820", signal));
+        return;
+      }
       if (row?.mode === "download" || row?.missing) {
         return window.appChoices.setup(host, row, titleFor(row), descriptionFor(row), signal);
       }
@@ -1644,7 +1663,7 @@
       }
       if (row?.mode === "native") return; // The portal mounts the existing native pages.
       if (row?.state === "docs") return location.replace(guideURL(row));
-      if (row) details(row, signal, notice); else landing(category, signal);
+      if (row) details(row, signal, notice, target); else landing(category, signal);
     } catch(e) {if(!signal.aborted)localize(signal, () => {host.textContent=t("无法加载应用，请刷新重试。", "Could not load this app. Refresh and try again.");});}
   }
   window.addEventListener("model-installed", () => {

@@ -49,6 +49,8 @@
 html[data-pcie] .blade-chat-model li {min-width:0;max-width:100%}
 .rk-row span,.rk-chat-controls span,.rk-example small {font-size:12px;color:var(--muted)}
 .rk-example .btn {justify-self:start}
+.rk-video-controls {display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.rk-video-controls select {background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:7px 10px;font-size:13px}
 .rk-example button:disabled {opacity:.55;cursor:not-allowed}
 @media(max-width:900px){.rk-example form {grid-template-columns:minmax(0,1fr)}}
 @media(max-width:560px){.rk-picks {grid-template-columns:minmax(0,1fr)}.rk-chat-controls {gap:5px}.rk-chat-controls select {max-width:calc(100vw - 92px)}}

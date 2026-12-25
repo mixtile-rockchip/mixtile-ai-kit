@@ -292,6 +292,8 @@ def start(root, target, key, devices, stack, options):
                 env.update(RK1820_TAIL="1")
         settings = configure(limits(runner, key, model.folder, vision), options)
         model = model.for_context(settings["context_tokens"])
+        if vision:
+            env["RK1820_VISION_DIR"] = str(model.weights)
         runner = model.runner
         if model.tail_runner:
             env["RK1820_TAIL"] = "1"
@@ -304,13 +306,13 @@ def start(root, target, key, devices, stack, options):
     stack.callback(worker.close)
     if "max_input_tokens" in settings:
         vocab = (model.args[0].with_suffix(".tokenizer.gguf") if runner == "cli"
-                 else model.folder / (model.name + ".tokenizer.gguf"))
+                 else model.weights / (model.name + ".tokenizer.gguf"))
         counter = Worker("counter", [COUNTER, vocab], env, work)
         stack.callback(counter.close)
         counter.read(30)
         worker.counter = counter
     if vision:
-        worker.encoder = model.folder / "vision.py"
+        worker.encoder = model.encoder
     worker.read(150)
     return worker, dict(model=name, key=key, target=target, devices=devices, vision=vision, **settings)
 

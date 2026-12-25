@@ -10,3 +10,5 @@
 !portal/web/assets/**/*.css
 !portal/web/assets/**/*.json
 !portal/web/assets/sdk-docs/**/*.md
+!samples/
+!samples/shibuya-0[0-3].mp4
