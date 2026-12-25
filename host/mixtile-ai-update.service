@@ -1,0 +1,12 @@
+[Unit]
+Description=Check or apply a Mixtile AI Kit release
+After=docker.service network-online.target
+Requires=docker.service
+
+[Service]
+Type=oneshot
+ExecStart=/opt/mixtile-ai/install.sh --request
+NoNewPrivileges=yes
+PrivateTmp=yes
+UMask=0077
+TimeoutStartSec=45min

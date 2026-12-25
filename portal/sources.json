@@ -1,0 +1,1231 @@
+[
+  {
+    "chip": "RK3568",
+    "id": "mobilenetv2",
+    "name": "mobilenetv2-12",
+    "task": "Image Classification",
+    "apps": [],
+    "outputs": [
+      {
+        "path": "mobilenetv2-12.rknn",
+        "role": "main",
+        "legacy": "0257933a80f66a990ded8c024bfddc5ed7b4e704734480133b8b0e9f60700d7d"
+      }
+    ],
+    "sources": {
+      "Hugging Face": [
+        {
+          "path": "mobilenetv2-12.rknn",
+          "url": "https://huggingface.co/Focalcrest/RK3568-Models/resolve/8033e2ff7f2c93e17e056afa2680b656234ae99d/vision/classification/mobilenetv2-12/mobilenetv2-12.rknn",
+          "size": 7325041,
+          "sha": "0257933a80f66a990ded8c024bfddc5ed7b4e704734480133b8b0e9f60700d7d"
+        }
+      ]
+    },
+    "mode": "direct",
+    "accept_compiled": true
+  },
+  {
+    "chip": "RK3568",
+    "id": "resnet50-v2-7",
+    "name": "resnet50-v2-7",
+    "task": "Image Classification",
+    "apps": [],
+    "outputs": [
+      {
+        "path": "resnet50-v2-7.rknn",
+        "role": "main",
+        "legacy": "307fa0a420efb5a72dbba6940366587fe2d2b6d6e3bce9d1826cab4dc91c9849"
+      }
+    ],
+    "sources": {
+      "Hugging Face": [
+        {
+          "path": "resnet50-v2-7.rknn",
+          "url": "https://huggingface.co/Focalcrest/RK3568-Models/resolve/8033e2ff7f2c93e17e056afa2680b656234ae99d/vision/classification/resnet50-v2-7/resnet50-v2-7.rknn",
+          "size": 51983486,
+          "sha": "307fa0a420efb5a72dbba6940366587fe2d2b6d6e3bce9d1826cab4dc91c9849"
+        }
+      ]
+    },
+    "mode": "direct",
+    "accept_compiled": true
+  },
+  {
+    "chip": "RK3568",
+    "id": "yolov5s_relu",
+    "name": "yolov5s_relu",
+    "task": "Object Detection",
+    "apps": [],
+    "outputs": [
+      {
+        "path": "yolov5s_relu.rknn",
+        "role": "main",
+        "legacy": "689dff9945f207048dc37ca7a44f81c55e5fe51d9bb1e65f89eb8ff765606642"
+      }
+    ],
+    "sources": {
+      "Hugging Face": [
+        {
+          "path": "yolov5s_relu.rknn",
+          "url": "https://huggingface.co/Focalcrest/RK3568-Models/resolve/8033e2ff7f2c93e17e056afa2680b656234ae99d/vision/detection/YOLOv5s_relu/yolov5s_relu.rknn",
+          "size": 15267140,
+          "sha": "689dff9945f207048dc37ca7a44f81c55e5fe51d9bb1e65f89eb8ff765606642"
+        }
+      ]
+    },
+    "mode": "direct",
+    "accept_compiled": true
+  },
+  {
+    "chip": "RK3568",
+    "id": "yolov5n",
+    "name": "yolov5n",
+    "task": "Object Detection",
+    "apps": [],
+    "outputs": [
+      {
+        "path": "yolov5n.rknn",
+        "role": "main",
+        "legacy": "1846c6f7c60cc721af60291d26aac4648830d868e7ba347204276a390c8a7b85"
+      }
+    ],
+    "sources": {
+      "Hugging Face": [
+        {
+          "path": "yolov5n.rknn",
+          "url": "https://huggingface.co/Focalcrest/RK3568-Models/resolve/8033e2ff7f2c93e17e056afa2680b656234ae99d/vision/detection/YOLOv5n/yolov5n.rknn",
+          "size": 5002244,
+          "sha": "1846c6f7c60cc721af60291d26aac4648830d868e7ba347204276a390c8a7b85"
+        }
+      ]
+    },
+    "mode": "direct",
+    "accept_compiled": true
+  },
+  {
+    "chip": "RK3568",
+    "id": "yolov5s",
+    "name": "yolov5s",
+    "task": "Object Detection",
+    "apps": [],
+    "outputs": [
+      {
+        "path": "yolov5s.rknn",
+        "role": "main",
+        "legacy": "f7de5b4209d614473a3a447ad9e43a7909283f3ce01a834866064a238274b7f9"
+      }
+    ],
+    "sources": {
+      "Hugging Face": [
+        {
+          "path": "yolov5s.rknn",
+          "url": "https://huggingface.co/Focalcrest/RK3568-Models/resolve/8033e2ff7f2c93e17e056afa2680b656234ae99d/vision/detection/YOLOv5s/yolov5s.rknn",
+          "size": 16405892,
+          "sha": "f7de5b4209d614473a3a447ad9e43a7909283f3ce01a834866064a238274b7f9"
+        }
+      ]
+    },
+    "mode": "direct",
+    "accept_compiled": true
+  },
+  {
+    "chip": "RK3568",
+    "id": "yolov5m",
+    "name": "yolov5m",
+    "task": "Object Detection",
+    "apps": [],
+    "outputs": [
+      {
+        "path": "yolov5m.rknn",
+        "role": "main",
+        "legacy": "b5f653d34802b20fdd2f18d79928a517d9693c2f785fa314cd19c738d9993dbe"
+      }
+    ],
+    "sources": {
+      "Hugging Face": [
+        {
+          "path": "yolov5m.rknn",
+          "url": "https://huggingface.co/Focalcrest/RK3568-Models/resolve/8033e2ff7f2c93e17e056afa2680b656234ae99d/vision/detection/YOLOv5m/yolov5m.rknn",
+          "size": 47382788,
+          "sha": "b5f653d34802b20fdd2f18d79928a517d9693c2f785fa314cd19c738d9993dbe"
+        }
+      ]
+    },
+    "mode": "direct",
+    "accept_compiled": true
+  },
+  {
+    "chip": "RK3568",
+    "id": "yolov6n",
+    "name": "yolov6n",
+    "task": "Object Detection",
+    "apps": [],
+    "outputs": [
+      {
+        "path": "yolov6n.rknn",
+        "role": "main",
+        "legacy": "b3dd7cc047af2435c54b09faa614656d462637ebd503c251d646f5ed33fba795"
+      }
+    ],
+    "sources": {
+      "Hugging Face": [
+        {
+          "path": "yolov6n.rknn",
+          "url": "https://huggingface.co/Focalcrest/RK3568-Models/resolve/8033e2ff7f2c93e17e056afa2680b656234ae99d/vision/detection/YOLOv6n/yolov6n.rknn",
+          "size": 10348576,
+          "sha": "b3dd7cc047af2435c54b09faa614656d462637ebd503c251d646f5ed33fba795"
+        }
+      ]
+    },
+    "mode": "direct",
+    "accept_compiled": true
+  },
+  {
+    "chip": "RK3568",
+    "id": "yolov6s",
+    "name": "yolov6s",
+    "task": "Object Detection",
+    "apps": [],
+    "outputs": [
+      {
+        "path": "yolov6s.rknn",
+        "role": "main",
+        "legacy": "df2934cc96b021e12e22685d408c0f3ef53115833332b3451ef49b80908c5114"
+      }
+    ],
+    "sources": {
+      "Hugging Face": [
+        {
+          "path": "yolov6s.rknn",
+          "url": "https://huggingface.co/Focalcrest/RK3568-Models/resolve/8033e2ff7f2c93e17e056afa2680b656234ae99d/vision/detection/YOLOv6s/yolov6s.rknn",
+          "size": 38281440,
+          "sha": "df2934cc96b021e12e22685d408c0f3ef53115833332b3451ef49b80908c5114"
+        }
+      ]
+    },
+    "mode": "direct",
+    "accept_compiled": true
+  },
+  {
+    "chip": "RK3568",
+    "id": "yolov6m",
+    "name": "yolov6m",
+    "task": "Object Detection",
+    "apps": [],
+    "outputs": [
+      {
+        "path": "yolov6m.rknn",
+        "role": "main",
+        "legacy": "a31e170d9340d0150ff9324d5eec087b7fadd62ae9ef4fedece5abf61498f8b8"
+      }
+    ],
+    "sources": {
+      "Hugging Face": [
+        {
+          "path": "yolov6m.rknn",
+          "url": "https://huggingface.co/Focalcrest/RK3568-Models/resolve/8033e2ff7f2c93e17e056afa2680b656234ae99d/vision/detection/YOLOv6m/yolov6m.rknn",
+          "size": 71758499,
+          "sha": "a31e170d9340d0150ff9324d5eec087b7fadd62ae9ef4fedece5abf61498f8b8"
+        }
+      ]
+    },
+    "mode": "direct",
+    "accept_compiled": true
+  },
+  {
+    "chip": "RK3568",
+    "id": "yolov7-tiny",
+    "name": "yolov7-tiny",
+    "task": "Object Detection",
+    "apps": [],
+    "outputs": [
+      {
+        "path": "yolov7-tiny.rknn",
+        "role": "main",
+        "legacy": "3bb0b43eafc0d06b181abe4aa8fd6869a6ce5e15b7a5234866c3d79e86613a64"
+      }
+    ],
+    "sources": {
+      "Hugging Face": [
+        {
+          "path": "yolov7-tiny.rknn",
+          "url": "https://huggingface.co/Focalcrest/RK3568-Models/resolve/8033e2ff7f2c93e17e056afa2680b656234ae99d/vision/detection/YOLOv7-tiny/yolov7-tiny.rknn",
+          "size": 13202240,
+          "sha": "3bb0b43eafc0d06b181abe4aa8fd6869a6ce5e15b7a5234866c3d79e86613a64"
+        }
+      ]
+    },
+    "mode": "direct",
+    "accept_compiled": true
+  },
+  {
+    "chip": "RK3568",
+    "id": "yolov7",
+    "name": "yolov7",
+    "task": "Object Detection",
+    "apps": [],
+    "outputs": [
+      {
+        "path": "yolov7.rknn",
+        "role": "main",
+        "legacy": "e48fffda24363b2ca54df083bc0a3ce6fc2263f5ac8812997943e8e94b2913ba"
+      }
+    ],
+    "sources": {
+      "Hugging Face": [
+        {
+          "path": "yolov7.rknn",
+          "url": "https://huggingface.co/Focalcrest/RK3568-Models/resolve/8033e2ff7f2c93e17e056afa2680b656234ae99d/vision/detection/YOLOv7/yolov7.rknn",
+          "size": 84154240,
+          "sha": "e48fffda24363b2ca54df083bc0a3ce6fc2263f5ac8812997943e8e94b2913ba"
+        }
+      ]
+    },
+    "mode": "direct",
+    "accept_compiled": true
+  },
+  {
+    "chip": "RK3568",
+    "id": "yolov8n",
+    "name": "yolov8n",
+    "task": "Object Detection",
+    "apps": [],
+    "outputs": [
+      {
+        "path": "yolov8n.rknn",
+        "role": "main",
+        "legacy": "5432cd4c07fff89ac31dbbc9306055206b9d9049ba9625806d38964a28a2ff8a"
+      }
+    ],
+    "sources": {
+      "Hugging Face": [
+        {
+          "path": "yolov8n.rknn",
+          "url": "https://huggingface.co/Focalcrest/RK3568-Models/resolve/8033e2ff7f2c93e17e056afa2680b656234ae99d/vision/detection/YOLOv8n/yolov8n.rknn",
+          "size": 8097993,
+          "sha": "5432cd4c07fff89ac31dbbc9306055206b9d9049ba9625806d38964a28a2ff8a"
+        }
+      ]
+    },
+    "mode": "direct",
+    "accept_compiled": true
+  },
+  {
+    "chip": "RK3568",
+    "id": "yolov8s",
+    "name": "yolov8s",
+    "task": "Object Detection",
+    "apps": [],
+    "outputs": [
+      {
+        "path": "yolov8s.rknn",
+        "role": "main",
+        "legacy": "cf87faabc8fef998c157325a3dbce2557320bdcebad4620b38dca0c9e217c5c9"
+      }
+    ],
+    "sources": {
+      "Hugging Face": [
+        {
+          "path": "yolov8s.rknn",
+          "url": "https://huggingface.co/Focalcrest/RK3568-Models/resolve/8033e2ff7f2c93e17e056afa2680b656234ae99d/vision/detection/YOLOv8s/yolov8s.rknn",
+          "size": 25400265,
+          "sha": "cf87faabc8fef998c157325a3dbce2557320bdcebad4620b38dca0c9e217c5c9"
+        }
+      ]
+    },
+    "mode": "direct",
+    "accept_compiled": true
+  },
+  {
+    "chip": "RK3568",
+    "id": "yolov8m",
+    "name": "yolov8m",
+    "task": "Object Detection",
+    "apps": [],
+    "outputs": [
+      {
+        "path": "yolov8m.rknn",
+        "role": "main",
+        "legacy": "406685f6fffd482a3803dfbe7ace54eba001b5ed23f401116fa58a0e6ace2b00"
+      }
+    ],
+    "sources": {
+      "Hugging Face": [
+        {
+          "path": "yolov8m.rknn",
+          "url": "https://huggingface.co/Focalcrest/RK3568-Models/resolve/8033e2ff7f2c93e17e056afa2680b656234ae99d/vision/detection/YOLOv8m/yolov8m.rknn",
+          "size": 59244617,
+          "sha": "406685f6fffd482a3803dfbe7ace54eba001b5ed23f401116fa58a0e6ace2b00"
+        }
+      ]
+    },
+    "mode": "direct",
+    "accept_compiled": true
+  },
+  {
+    "chip": "RK3568",
+    "id": "yolov8n-obb",
+    "name": "yolov8n-obb",
+    "task": "Object Detection",
+    "apps": [],
+    "outputs": [
+      {
+        "path": "yolov8n-obb.rknn",
+        "role": "main",
+        "legacy": "2e95f1a1e5b5b54bd08b5da2c8261bfb7ce17a9c66adeba1f9cec3001bb18634"
+      }
+    ],
+    "sources": {
+      "Hugging Face": [
+        {
+          "path": "yolov8n-obb.rknn",
+          "url": "https://huggingface.co/Focalcrest/RK3568-Models/resolve/8033e2ff7f2c93e17e056afa2680b656234ae99d/vision/detection/YOLOv8n-obb/yolov8n-obb.rknn",
+          "size": 7664191,
+          "sha": "2e95f1a1e5b5b54bd08b5da2c8261bfb7ce17a9c66adeba1f9cec3001bb18634"
+        }
+      ]
+    },
+    "mode": "direct",
+    "accept_compiled": true
+  },
+  {
+    "chip": "RK3568",
+    "id": "yolov10n",
+    "name": "yolov10n",
+    "task": "Object Detection",
+    "apps": [],
+    "outputs": [
+      {
+        "path": "yolov10n.rknn",
+        "role": "main",
+        "legacy": "b0d6b710032fba47c3ba89cb2256e41b54f5aff4578f69337062417827f7aec5"
+      }
+    ],
+    "sources": {
+      "Hugging Face": [
+        {
+          "path": "yolov10n.rknn",
+          "url": "https://huggingface.co/Focalcrest/RK3568-Models/resolve/8033e2ff7f2c93e17e056afa2680b656234ae99d/vision/detection/YOLOv10n/yolov10n.rknn",
+          "size": 6460588,
+          "sha": "b0d6b710032fba47c3ba89cb2256e41b54f5aff4578f69337062417827f7aec5"
+        }
+      ]
+    },
+    "mode": "direct",
+    "accept_compiled": true
+  },
+  {
+    "chip": "RK3568",
+    "id": "yolo11n",
+    "name": "yolo11n",
+    "task": "Object Detection",
+    "apps": [],
+    "outputs": [
+      {
+        "path": "yolo11n.rknn",
+        "role": "main",
+        "legacy": "59dba5e3dcd862e3024e2a77abc4785ca1b5b1c9f42be37b0a71c0f4a2f00f56"
+      }
+    ],
+    "sources": {
+      "Hugging Face": [
+        {
+          "path": "yolo11n.rknn",
+          "url": "https://huggingface.co/Focalcrest/RK3568-Models/resolve/8033e2ff7f2c93e17e056afa2680b656234ae99d/vision/detection/YOLO11n/yolo11n.rknn",
+          "size": 7403913,
+          "sha": "59dba5e3dcd862e3024e2a77abc4785ca1b5b1c9f42be37b0a71c0f4a2f00f56"
+        }
+      ]
+    },
+    "mode": "direct",
+    "accept_compiled": true
+  },
+  {
+    "chip": "RK3568",
+    "id": "yolo11s",
+    "name": "yolo11s",
+    "task": "Object Detection",
+    "apps": [],
+    "outputs": [
+      {
+        "path": "yolo11s.rknn",
+        "role": "main",
+        "legacy": "40613e8a599f59f58de183602a0bcf1c5cf73ceae4f2231f018e9f355f43710e"
+      }
+    ],
+    "sources": {
+      "Hugging Face": [
+        {
+          "path": "yolo11s.rknn",
+          "url": "https://huggingface.co/Focalcrest/RK3568-Models/resolve/8033e2ff7f2c93e17e056afa2680b656234ae99d/vision/detection/YOLO11s/yolo11s.rknn",
+          "size": 22564233,
+          "sha": "40613e8a599f59f58de183602a0bcf1c5cf73ceae4f2231f018e9f355f43710e"
+        }
+      ]
+    },
+    "mode": "direct",
+    "accept_compiled": true
+  },
+  {
+    "chip": "RK3568",
+    "id": "yolo11m",
+    "name": "yolo11m",
+    "task": "Object Detection",
+    "apps": [],
+    "outputs": [
+      {
+        "path": "yolo11m.rknn",
+        "role": "main",
+        "legacy": "64081686153dc0c02e56adfb2d962f2a3d607f9922d89cafe285ab04a33196d9"
+      }
+    ],
+    "sources": {
+      "Hugging Face": [
+        {
+          "path": "yolo11m.rknn",
+          "url": "https://huggingface.co/Focalcrest/RK3568-Models/resolve/8033e2ff7f2c93e17e056afa2680b656234ae99d/vision/detection/YOLO11m/yolo11m.rknn",
+          "size": 49474057,
+          "sha": "64081686153dc0c02e56adfb2d962f2a3d607f9922d89cafe285ab04a33196d9"
+        }
+      ]
+    },
+    "mode": "direct",
+    "accept_compiled": true
+  },
+  {
+    "chip": "RK3568",
+    "id": "yolox-s",
+    "name": "yolox_s",
+    "task": "Object Detection",
+    "apps": [],
+    "outputs": [
+      {
+        "path": "yolox_s.rknn",
+        "role": "main",
+        "legacy": "7b4da853ff9162e8be3e9b2cb607de3e852c3617ec79731bda5fad1498eb0c6d"
+      }
+    ],
+    "sources": {
+      "Hugging Face": [
+        {
+          "path": "yolox_s.rknn",
+          "url": "https://huggingface.co/Focalcrest/RK3568-Models/resolve/8033e2ff7f2c93e17e056afa2680b656234ae99d/vision/detection/YOLOx_s/yolox_s.rknn",
+          "size": 20240453,
+          "sha": "7b4da853ff9162e8be3e9b2cb607de3e852c3617ec79731bda5fad1498eb0c6d"
+        }
+      ]
+    },
+    "mode": "direct",
+    "accept_compiled": true
+  },
+  {
+    "chip": "RK3568",
+    "id": "yolov5n-seg",
+    "name": "yolov5n-seg",
+    "task": "Image Segmentation",
+    "apps": [],
+    "outputs": [
+      {
+        "path": "yolov5n-seg.rknn",
+        "role": "main",
+        "legacy": "dffbdb38bd4ff597f557679c8d0e9112d1caaf598ae1571fc5cb1fd5bb2a2fb3"
+      }
+    ],
+    "sources": {
+      "Hugging Face": [
+        {
+          "path": "yolov5n-seg.rknn",
+          "url": "https://huggingface.co/Focalcrest/RK3568-Models/resolve/8033e2ff7f2c93e17e056afa2680b656234ae99d/vision/segmentation/YOLOv5n-seg/yolov5n-seg.rknn",
+          "size": 5542942,
+          "sha": "dffbdb38bd4ff597f557679c8d0e9112d1caaf598ae1571fc5cb1fd5bb2a2fb3"
+        }
+      ]
+    },
+    "mode": "direct",
+    "accept_compiled": true
+  },
+  {
+    "chip": "RK3568",
+    "id": "yolov5s-seg",
+    "name": "yolov5s-seg",
+    "task": "Image Segmentation",
+    "apps": [],
+    "outputs": [
+      {
+        "path": "yolov5s-seg.rknn",
+        "role": "main",
+        "legacy": "c6d867dc669e117d524197f50aa83233197411efa4837d36dfe4dcf33fe93e66"
+      }
+    ],
+    "sources": {
+      "Hugging Face": [
+        {
+          "path": "yolov5s-seg.rknn",
+          "url": "https://huggingface.co/Focalcrest/RK3568-Models/resolve/8033e2ff7f2c93e17e056afa2680b656234ae99d/vision/segmentation/YOLOv5s-seg/yolov5s-seg.rknn",
+          "size": 17556958,
+          "sha": "c6d867dc669e117d524197f50aa83233197411efa4837d36dfe4dcf33fe93e66"
+        }
+      ]
+    },
+    "mode": "direct",
+    "accept_compiled": true
+  },
+  {
+    "chip": "RK3568",
+    "id": "yolov5m-seg",
+    "name": "yolov5m-seg",
+    "task": "Image Segmentation",
+    "apps": [],
+    "outputs": [
+      {
+        "path": "yolov5m-seg.rknn",
+        "role": "main",
+        "legacy": "0bb042455b40231468a48a1f42f8e14e1d8cd004b46d7b4e08217c3ceac46cf5"
+      }
+    ],
+    "sources": {
+      "Hugging Face": [
+        {
+          "path": "yolov5m-seg.rknn",
+          "url": "https://huggingface.co/Focalcrest/RK3568-Models/resolve/8033e2ff7f2c93e17e056afa2680b656234ae99d/vision/segmentation/YOLOv5m-seg/yolov5m-seg.rknn",
+          "size": 49541662,
+          "sha": "0bb042455b40231468a48a1f42f8e14e1d8cd004b46d7b4e08217c3ceac46cf5"
+        }
+      ]
+    },
+    "mode": "direct",
+    "accept_compiled": true
+  },
+  {
+    "chip": "RK3568",
+    "id": "yolov8n-seg",
+    "name": "yolov8n-seg",
+    "task": "Image Segmentation",
+    "apps": [],
+    "outputs": [
+      {
+        "path": "yolov8n-seg.rknn",
+        "role": "main",
+        "legacy": "4db262ac7d4481f2e456cb8865a1c2f519b23a07613e31c89403df175510c1b6"
+      }
+    ],
+    "sources": {
+      "Hugging Face": [
+        {
+          "path": "yolov8n-seg.rknn",
+          "url": "https://huggingface.co/Focalcrest/RK3568-Models/resolve/8033e2ff7f2c93e17e056afa2680b656234ae99d/vision/segmentation/YOLOv8n-seg/yolov8n-seg.rknn",
+          "size": 8984755,
+          "sha": "4db262ac7d4481f2e456cb8865a1c2f519b23a07613e31c89403df175510c1b6"
+        }
+      ]
+    },
+    "mode": "direct",
+    "accept_compiled": true
+  },
+  {
+    "chip": "RK3568",
+    "id": "yolov8s-seg",
+    "name": "yolov8s-seg",
+    "task": "Image Segmentation",
+    "apps": [],
+    "outputs": [
+      {
+        "path": "yolov8s-seg.rknn",
+        "role": "main",
+        "legacy": "e14f0051d344b0e9b79b3880ede64e6565131cc69525e1d43b5825ed520745c8"
+      }
+    ],
+    "sources": {
+      "Hugging Face": [
+        {
+          "path": "yolov8s-seg.rknn",
+          "url": "https://huggingface.co/Focalcrest/RK3568-Models/resolve/8033e2ff7f2c93e17e056afa2680b656234ae99d/vision/segmentation/YOLOv8s-seg/yolov8s-seg.rknn",
+          "size": 27175923,
+          "sha": "e14f0051d344b0e9b79b3880ede64e6565131cc69525e1d43b5825ed520745c8"
+        }
+      ]
+    },
+    "mode": "direct",
+    "accept_compiled": true
+  },
+  {
+    "chip": "RK3568",
+    "id": "yolov8m-seg",
+    "name": "yolov8m-seg",
+    "task": "Image Segmentation",
+    "apps": [],
+    "outputs": [
+      {
+        "path": "yolov8m-seg.rknn",
+        "role": "main",
+        "legacy": "3306a2a04991b55a72dcc5d5408436111a6d89769026810ddcae7d6b30835d2f"
+      }
+    ],
+    "sources": {
+      "Hugging Face": [
+        {
+          "path": "yolov8m-seg.rknn",
+          "url": "https://huggingface.co/Focalcrest/RK3568-Models/resolve/8033e2ff7f2c93e17e056afa2680b656234ae99d/vision/segmentation/YOLOv8m-seg/yolov8m-seg.rknn",
+          "size": 62658355,
+          "sha": "3306a2a04991b55a72dcc5d5408436111a6d89769026810ddcae7d6b30835d2f"
+        }
+      ]
+    },
+    "mode": "direct",
+    "accept_compiled": true
+  },
+  {
+    "chip": "RK3568",
+    "id": "rk3568-ppocrv4",
+    "name": "PP-OCRv4",
+    "task": "Text Recognition",
+    "apps": [
+      "ocr"
+    ],
+    "outputs": [
+      {
+        "path": "ppocrv4-vocab.txt",
+        "role": "vocab",
+        "legacy": "a1c84d9bdb9ab29043c58896224d32941783eb821629618416dcb08f12886492"
+      },
+      {
+        "path": "ppocrv4_rec.rknn",
+        "role": "rec",
+        "legacy": "adc365cefdbbceb7babf34acd146e3e96aa9530b10bcc00261ff87df970ce1fa"
+      },
+      {
+        "path": "ppocrv4_det.rknn",
+        "role": "det",
+        "legacy": "5a01bebf71718233f75529603f8c57887a928e6bf3008d06bc7fc1fc42fa1f9c"
+      }
+    ],
+    "sources": {
+      "ModelScope": [
+        {
+          "path": "ppocrv4_det.onnx",
+          "url": "https://www.modelscope.cn/models/RapidAI/RapidOCR/resolve/master/onnx/PP-OCRv4/det/ch_PP-OCRv4_det_mobile.onnx",
+          "sha": "d2a7720d45a54257208b1e13e36a8479894cb74155a5efe29462512d42f49da9",
+          "size": 4745517
+        },
+        {
+          "path": "ppocrv4_rec.onnx",
+          "url": "https://www.modelscope.cn/models/RapidAI/RapidOCR/resolve/master/onnx/PP-OCRv4/rec/ch_PP-OCRv4_rec_mobile.onnx",
+          "sha": "48fc40f24f6d2a207a2b1091d3437eb3cc3eb6b676dc3ef9c37384005483683b",
+          "size": 10857958
+        }
+      ],
+      "Hugging Face": [
+        {
+          "path": "ppocrv4-vocab.txt",
+          "url": "https://huggingface.co/Focalcrest/RK3568-Models/resolve/8033e2ff7f2c93e17e056afa2680b656234ae99d/vision/ocr/PP-OCRv4/ppocrv4-vocab.txt",
+          "size": 26250,
+          "sha": "a1c84d9bdb9ab29043c58896224d32941783eb821629618416dcb08f12886492"
+        },
+        {
+          "path": "ppocrv4_rec.rknn",
+          "url": "https://huggingface.co/Focalcrest/RK3568-Models/resolve/8033e2ff7f2c93e17e056afa2680b656234ae99d/vision/ocr/PP-OCRv4/ppocrv4_rec.rknn",
+          "size": 6458809,
+          "sha": "adc365cefdbbceb7babf34acd146e3e96aa9530b10bcc00261ff87df970ce1fa"
+        },
+        {
+          "path": "ppocrv4_det.rknn",
+          "url": "https://huggingface.co/Focalcrest/RK3568-Models/resolve/8033e2ff7f2c93e17e056afa2680b656234ae99d/vision/ocr/PP-OCRv4/ppocrv4_det.rknn",
+          "size": 3423099,
+          "sha": "5a01bebf71718233f75529603f8c57887a928e6bf3008d06bc7fc1fc42fa1f9c"
+        }
+      ]
+    },
+    "mode": "compile"
+  },
+  {
+    "chip": "RK3568",
+    "id": "rk3568-zipformer-en",
+    "name": "Zipformer English",
+    "task": "Speech Recognition",
+    "apps": [
+      "asr"
+    ],
+    "outputs": [
+      {
+        "path": "zipformer-en-tokens.txt",
+        "role": "tokens",
+        "member": "tokens.txt",
+        "size": 5048,
+        "sha": "49e3c2646595fd907228b3c6787069658f67b17377c60aeb8619c4551b2316fb"
+      },
+      {
+        "path": "zipformer-en-decoder.rknn",
+        "role": "decoder",
+        "member": "decoder.rknn",
+        "size": 2107433,
+        "sha": "f5b21df2921f9507f994adc1fe097b74760b80559fd2845d9450e03dd8994e54"
+      },
+      {
+        "path": "zipformer-en-joiner.rknn",
+        "role": "joiner",
+        "member": "joiner.rknn",
+        "size": 565717,
+        "sha": "570cac2e0c81dc25848235212f2d952a4078935433d09d5ee59f60627058eea7"
+      },
+      {
+        "path": "zipformer-en-encoder.rknn",
+        "role": "encoder",
+        "member": "encoder.rknn",
+        "size": 161286418,
+        "sha": "813122e53241ac89a12e79361e803c54c639a06bfa7e5ceb4d6366b80d80890b"
+      }
+    ],
+    "sources": {
+      "Hugging Face": [
+        {
+          "path": "zipformer-en-tokens.txt",
+          "url": "https://huggingface.co/Focalcrest/RK3568-Models/resolve/8033e2ff7f2c93e17e056afa2680b656234ae99d/audio/asr/Zipformer-English/zipformer-en-tokens.txt",
+          "size": 5048,
+          "sha": "49e3c2646595fd907228b3c6787069658f67b17377c60aeb8619c4551b2316fb"
+        },
+        {
+          "path": "zipformer-en-decoder.rknn",
+          "url": "https://huggingface.co/Focalcrest/RK3568-Models/resolve/8033e2ff7f2c93e17e056afa2680b656234ae99d/audio/asr/Zipformer-English/zipformer-en-decoder.rknn",
+          "size": 2107433,
+          "sha": "f5b21df2921f9507f994adc1fe097b74760b80559fd2845d9450e03dd8994e54"
+        },
+        {
+          "path": "zipformer-en-joiner.rknn",
+          "url": "https://huggingface.co/Focalcrest/RK3568-Models/resolve/8033e2ff7f2c93e17e056afa2680b656234ae99d/audio/asr/Zipformer-English/zipformer-en-joiner.rknn",
+          "size": 565717,
+          "sha": "570cac2e0c81dc25848235212f2d952a4078935433d09d5ee59f60627058eea7"
+        },
+        {
+          "path": "zipformer-en-encoder.rknn",
+          "url": "https://huggingface.co/Focalcrest/RK3568-Models/resolve/8033e2ff7f2c93e17e056afa2680b656234ae99d/audio/asr/Zipformer-English/zipformer-en-encoder.rknn",
+          "size": 161286418,
+          "sha": "813122e53241ac89a12e79361e803c54c639a06bfa7e5ceb4d6366b80d80890b"
+        }
+      ]
+    },
+    "mode": "direct"
+  },
+  {
+    "chip": "RK3588",
+    "id": "rk3588-ppocrv4",
+    "name": "PP-OCRv4",
+    "task": "Text Recognition",
+    "apps": [
+      "ocr"
+    ],
+    "outputs": [
+      {
+        "path": "ppocrv4-vocab.txt",
+        "role": "vocab",
+        "legacy": "",
+        "release_sha": "a1c84d9bdb9ab29043c58896224d32941783eb821629618416dcb08f12886492"
+      },
+      {
+        "path": "ppocrv4_rec.rknn",
+        "role": "rec",
+        "legacy": "",
+        "release_sha": "9ae4351ee12ca33ddad52728aa118ab6101c06c673a9cdf8d68fb1b40b86c5af"
+      },
+      {
+        "path": "ppocrv4_det.rknn",
+        "role": "det",
+        "legacy": "",
+        "release_sha": "8b85ffc53ceafc4f3fea17b8b9ce44625e91d7571bef41c59613932a9e79ae54"
+      }
+    ],
+    "sources": {
+      "ModelScope": [
+        {
+          "path": "ppocrv4_det.onnx",
+          "url": "https://www.modelscope.cn/models/RapidAI/RapidOCR/resolve/master/onnx/PP-OCRv4/det/ch_PP-OCRv4_det_mobile.onnx",
+          "sha": "d2a7720d45a54257208b1e13e36a8479894cb74155a5efe29462512d42f49da9",
+          "size": 4745517
+        },
+        {
+          "path": "ppocrv4_rec.onnx",
+          "url": "https://www.modelscope.cn/models/RapidAI/RapidOCR/resolve/master/onnx/PP-OCRv4/rec/ch_PP-OCRv4_rec_mobile.onnx",
+          "sha": "48fc40f24f6d2a207a2b1091d3437eb3cc3eb6b676dc3ef9c37384005483683b",
+          "size": 10857958
+        }
+      ],
+      "Hugging Face": [
+        {
+          "path": "ppocrv4-vocab.txt",
+          "url": "https://huggingface.co/Focalcrest/RK3588-Models/resolve/006fe9736a7499d3b0efc0ac86c1b958f6841f69/vision/ocr/PP-OCRv4/ppocrv4-vocab.txt",
+          "size": 26250,
+          "sha": "a1c84d9bdb9ab29043c58896224d32941783eb821629618416dcb08f12886492"
+        },
+        {
+          "path": "ppocrv4_rec.rknn",
+          "url": "https://huggingface.co/Focalcrest/RK3588-Models/resolve/006fe9736a7499d3b0efc0ac86c1b958f6841f69/vision/ocr/PP-OCRv4/ppocrv4_rec.rknn",
+          "size": 7066425,
+          "sha": "9ae4351ee12ca33ddad52728aa118ab6101c06c673a9cdf8d68fb1b40b86c5af"
+        },
+        {
+          "path": "ppocrv4_det.rknn",
+          "url": "https://huggingface.co/Focalcrest/RK3588-Models/resolve/006fe9736a7499d3b0efc0ac86c1b958f6841f69/vision/ocr/PP-OCRv4/ppocrv4_det.rknn",
+          "size": 3931899,
+          "sha": "8b85ffc53ceafc4f3fea17b8b9ce44625e91d7571bef41c59613932a9e79ae54"
+        }
+      ]
+    },
+    "mode": "compile"
+  },
+  {
+    "chip": "RK3588",
+    "id": "rk3588-zipformer",
+    "name": "Zipformer bilingual",
+    "task": "Speech Recognition",
+    "apps": [
+      "asr"
+    ],
+    "outputs": [
+      {
+        "path": "zipformer-zh-en-tokens.txt",
+        "role": "tokens",
+        "member": "tokens.txt",
+        "size": 56317,
+        "sha": "a8e0e4ec53810e433789b54a5c0134a7eaa2ffca595a6334d54c00da858841d3"
+      },
+      {
+        "path": "zipformer-zh-en-decoder.rknn",
+        "role": "decoder",
+        "member": "decoder.rknn",
+        "size": 8029106,
+        "sha": "29639ad181f78255dd99c87d557306c85dd3ce70540c106a6b1201e780a71aef"
+      },
+      {
+        "path": "zipformer-zh-en-joiner.rknn",
+        "role": "joiner",
+        "member": "joiner.rknn",
+        "size": 6495903,
+        "sha": "622aab9784bca3e1e85d249e5f50b433e37416b769fe243406856cc4ddee9c46"
+      },
+      {
+        "path": "zipformer-zh-en-encoder.rknn",
+        "role": "encoder",
+        "member": "encoder.rknn",
+        "size": 45989370,
+        "sha": "cbd1fd05aa12404b1a2a26d3f7d70d1a835bf2cd5c3ad98430c6da7d977e23d4"
+      }
+    ],
+    "sources": {
+      "Hugging Face": [
+        {
+          "path": "zipformer-zh-en-tokens.txt",
+          "url": "https://huggingface.co/Focalcrest/RK3588-Models/resolve/006fe9736a7499d3b0efc0ac86c1b958f6841f69/audio/asr/Zipformer-Bilingual/zipformer-zh-en-tokens.txt",
+          "size": 56317,
+          "sha": "a8e0e4ec53810e433789b54a5c0134a7eaa2ffca595a6334d54c00da858841d3"
+        },
+        {
+          "path": "zipformer-zh-en-decoder.rknn",
+          "url": "https://huggingface.co/Focalcrest/RK3588-Models/resolve/006fe9736a7499d3b0efc0ac86c1b958f6841f69/audio/asr/Zipformer-Bilingual/zipformer-zh-en-decoder.rknn",
+          "size": 8029106,
+          "sha": "29639ad181f78255dd99c87d557306c85dd3ce70540c106a6b1201e780a71aef"
+        },
+        {
+          "path": "zipformer-zh-en-joiner.rknn",
+          "url": "https://huggingface.co/Focalcrest/RK3588-Models/resolve/006fe9736a7499d3b0efc0ac86c1b958f6841f69/audio/asr/Zipformer-Bilingual/zipformer-zh-en-joiner.rknn",
+          "size": 6495903,
+          "sha": "622aab9784bca3e1e85d249e5f50b433e37416b769fe243406856cc4ddee9c46"
+        },
+        {
+          "path": "zipformer-zh-en-encoder.rknn",
+          "url": "https://huggingface.co/Focalcrest/RK3588-Models/resolve/006fe9736a7499d3b0efc0ac86c1b958f6841f69/audio/asr/Zipformer-Bilingual/zipformer-zh-en-encoder.rknn",
+          "size": 45989370,
+          "sha": "cbd1fd05aa12404b1a2a26d3f7d70d1a835bf2cd5c3ad98430c6da7d977e23d4"
+        }
+      ]
+    },
+    "mode": "direct"
+  },
+  {
+    "chip": "RK3588",
+    "id": "example-chat",
+    "name": "Qwen2.5-0.5B Instruct",
+    "task": "LLM Chat",
+    "apps": [
+      "chat",
+      "translate",
+      "rerank"
+    ],
+    "outputs": [
+      {
+        "path": "qwen2.5-0.5b-instruct.rkllm",
+        "role": "qwen2.5-0.5b-instruct.rkllm",
+        "sha": "6410e916c6f0820826d52fe1f43053de3680760a719e646d6aca4182bb14ee7d",
+        "size": 793565332
+      }
+    ],
+    "sources": {
+      "Hugging Face": [
+        {
+          "path": "qwen2.5-0.5b-instruct.rkllm",
+          "url": "https://huggingface.co/Focalcrest/RK3588-Models/resolve/006fe9736a7499d3b0efc0ac86c1b958f6841f69/language/llm/Qwen2.5-0.5B-Instruct/qwen2.5-0.5b-instruct.rkllm",
+          "size": 793565332,
+          "sha": "6410e916c6f0820826d52fe1f43053de3680760a719e646d6aca4182bb14ee7d"
+        }
+      ]
+    },
+    "mode": "direct"
+  },
+  {
+    "chip": "RK3588",
+    "id": "example-grounding",
+    "name": "Qwen3.5-0.8B Vision",
+    "task": "Vision Language",
+    "apps": [
+      "grounding"
+    ],
+    "outputs": [
+      {
+        "path": "qwen3.5-0.8b_vision_rk3588.rknn",
+        "role": "qwen3.5-0.8b_vision_rk3588.rknn",
+        "sha": "e96a3f016163e7cf7ae516ed9878ccad7c576c658d71a60333f5cb154680fd81",
+        "size": 218787569
+      },
+      {
+        "path": "qwen3.5-0.8b_w8a8_rk3588.rkllm",
+        "role": "qwen3.5-0.8b_w8a8_rk3588.rkllm",
+        "sha": "ba85edac97e8f4ed2cdf0d94a3744b5609385b4706c45677f55cdaeb465ce054",
+        "size": 1337292780
+      }
+    ],
+    "sources": {
+      "Hugging Face": [
+        {
+          "path": "qwen3.5-0.8b_vision_rk3588.rknn",
+          "url": "https://huggingface.co/Focalcrest/RK3588-Models/resolve/006fe9736a7499d3b0efc0ac86c1b958f6841f69/language/vlm/Qwen3.5-0.8B/qwen3.5-0.8b_vision_rk3588.rknn",
+          "size": 218787569,
+          "sha": "e96a3f016163e7cf7ae516ed9878ccad7c576c658d71a60333f5cb154680fd81"
+        },
+        {
+          "path": "qwen3.5-0.8b_w8a8_rk3588.rkllm",
+          "url": "https://huggingface.co/Focalcrest/RK3588-Models/resolve/006fe9736a7499d3b0efc0ac86c1b958f6841f69/language/vlm/Qwen3.5-0.8B/qwen3.5-0.8b_w8a8_rk3588.rkllm",
+          "size": 1337292780,
+          "sha": "ba85edac97e8f4ed2cdf0d94a3744b5609385b4706c45677f55cdaeb465ce054"
+        }
+      ]
+    },
+    "mode": "direct"
+  },
+  {
+    "chip": "RK3588",
+    "id": "example-embedding",
+    "name": "MiniLM L6 v2",
+    "task": "Embedding / Reranker",
+    "apps": [
+      "embedding"
+    ],
+    "outputs": [
+      {
+        "path": "minilm-embed-vocab.txt",
+        "role": "minilm-embed-vocab.txt",
+        "sha": "07eced375cec144d27c900241f3e339478dec958f92fddbc551f295c992038a3",
+        "size": 231508
+      },
+      {
+        "path": "minilm-embed.rknn",
+        "role": "minilm-embed.rknn",
+        "sha": "059a711d9d1fe4212595275215a11f14cc0ba05954a85af849266c9de3a027a3",
+        "size": 46920212
+      }
+    ],
+    "sources": {
+      "Hugging Face": [
+        {
+          "path": "minilm-embed-vocab.txt",
+          "url": "https://huggingface.co/Focalcrest/RK3588-Models/resolve/006fe9736a7499d3b0efc0ac86c1b958f6841f69/language/embedding/MiniLM-L6-v2/minilm-embed-vocab.txt",
+          "size": 231508,
+          "sha": "07eced375cec144d27c900241f3e339478dec958f92fddbc551f295c992038a3"
+        },
+        {
+          "path": "minilm-embed.rknn",
+          "url": "https://huggingface.co/Focalcrest/RK3588-Models/resolve/006fe9736a7499d3b0efc0ac86c1b958f6841f69/language/embedding/MiniLM-L6-v2/minilm-embed.rknn",
+          "size": 46920212,
+          "sha": "059a711d9d1fe4212595275215a11f14cc0ba05954a85af849266c9de3a027a3"
+        }
+      ]
+    },
+    "mode": "direct"
+  },
+  {
+    "chip": "RK3588",
+    "id": "example-tts",
+    "name": "Piper Lessac",
+    "task": "Text to Speech",
+    "apps": [
+      "tts"
+    ],
+    "outputs": [
+      {
+        "path": "piper-en-us-config.json",
+        "role": "piper-en-us-config.json",
+        "sha": "efe19c417bed055f2d69908248c6ba650fa135bc868b0e6abb3da181dab690a0",
+        "size": 4885
+      },
+      {
+        "path": "piper-en-us-decoder.rknn",
+        "role": "piper-en-us-decoder.rknn",
+        "sha": "4cc80bfafa3c0aa2e1ee51ad2cc9b99dd34b1c72ee99b75bdd8ad46ef551a198",
+        "size": 22998506
+      },
+      {
+        "path": "piper-en-us-encoder.onnx",
+        "role": "piper-en-us-encoder.onnx",
+        "sha": "46cf95f4f72e268df7919553807e2129208f7a02961cd76a22dae7cdc1719951",
+        "size": 28152628
+      }
+    ],
+    "sources": {
+      "Hugging Face": [
+        {
+          "path": "piper-en-us-config.json",
+          "url": "https://huggingface.co/Focalcrest/RK3588-Models/resolve/006fe9736a7499d3b0efc0ac86c1b958f6841f69/audio/tts/Piper-Lessac/piper-en-us-config.json",
+          "size": 4885,
+          "sha": "efe19c417bed055f2d69908248c6ba650fa135bc868b0e6abb3da181dab690a0"
+        },
+        {
+          "path": "piper-en-us-decoder.rknn",
+          "url": "https://huggingface.co/Focalcrest/RK3588-Models/resolve/006fe9736a7499d3b0efc0ac86c1b958f6841f69/audio/tts/Piper-Lessac/piper-en-us-decoder.rknn",
+          "size": 22998506,
+          "sha": "4cc80bfafa3c0aa2e1ee51ad2cc9b99dd34b1c72ee99b75bdd8ad46ef551a198"
+        },
+        {
+          "path": "piper-en-us-encoder.onnx",
+          "url": "https://huggingface.co/Focalcrest/RK3588-Models/resolve/006fe9736a7499d3b0efc0ac86c1b958f6841f69/audio/tts/Piper-Lessac/piper-en-us-encoder.onnx",
+          "size": 28152628,
+          "sha": "46cf95f4f72e268df7919553807e2129208f7a02961cd76a22dae7cdc1719951"
+        }
+      ]
+    },
+    "mode": "direct"
+  },
+  {
+    "chip": "RK3588",
+    "id": "example-depth",
+    "name": "Depth Anything V2 Small",
+    "task": "Computer Vision",
+    "apps": [
+      "depth"
+    ],
+    "outputs": [
+      {
+        "path": "depth_anything_v2_vits_308_rk3588.rknn",
+        "role": "depth_anything_v2_vits_308_rk3588.rknn",
+        "sha": "57827e44f48fbfd7bffea4dad86320888397cf9e4a5ebb9b322df56598bc0f65",
+        "size": 29637534
+      }
+    ],
+    "sources": {
+      "Hugging Face": [
+        {
+          "path": "depth_anything_v2_vits_308_rk3588.rknn",
+          "url": "https://huggingface.co/Focalcrest/RK3588-Models/resolve/006fe9736a7499d3b0efc0ac86c1b958f6841f69/vision/depth/Depth-Anything-V2-Small/depth_anything_v2_vits_308_rk3588.rknn",
+          "size": 29637534,
+          "sha": "57827e44f48fbfd7bffea4dad86320888397cf9e4a5ebb9b322df56598bc0f65"
+        }
+      ]
+    },
+    "mode": "direct"
+  },
+  {
+    "chip": "RK3588",
+    "id": "example-pose",
+    "name": "YOLOv8n Pose FP16",
+    "task": "Pose Estimation",
+    "apps": [
+      "pose"
+    ],
+    "outputs": [
+      {
+        "path": "yolov8n-pose_rk3588.rknn",
+        "role": "yolov8n-pose_rk3588.rknn",
+        "sha": "fbc986f3762b9a62961aec95a7672534fb70aeca3edfce19140f16e5e7e267d7",
+        "size": 5219191
+      }
+    ],
+    "sources": {
+      "Hugging Face": [
+        {
+          "path": "yolov8n-pose_rk3588.rknn",
+          "url": "https://huggingface.co/Focalcrest/RK3588-Models/resolve/006fe9736a7499d3b0efc0ac86c1b958f6841f69/vision/pose/YOLOv8n-Pose/fp16/yolov8n-pose_rk3588.rknn",
+          "size": 5219191,
+          "sha": "fbc986f3762b9a62961aec95a7672534fb70aeca3edfce19140f16e5e7e267d7"
+        }
+      ]
+    },
+    "mode": "direct"
+  },
+  {
+    "chip": "RK3588",
+    "id": "example-video",
+    "name": "YOLOv5s Video INT8",
+    "task": "Object Detection",
+    "apps": [
+      "video"
+    ],
+    "outputs": [
+      {
+        "path": "yolov5s-640-640.rknn",
+        "role": "yolov5s-640-640.rknn",
+        "sha": "7c6b801de602b8aaa72269fab8daab21810418a4b01c8e8995313916e278fe71",
+        "size": 8357380
+      }
+    ],
+    "sources": {
+      "Hugging Face": [
+        {
+          "path": "yolov5s-640-640.rknn",
+          "url": "https://huggingface.co/Focalcrest/RK3588-Models/resolve/006fe9736a7499d3b0efc0ac86c1b958f6841f69/vision/detection/YOLOv5s/video-int8/yolov5s-640-640.rknn",
+          "size": 8357380,
+          "sha": "7c6b801de602b8aaa72269fab8daab21810418a4b01c8e8995313916e278fe71"
+        }
+      ]
+    },
+    "mode": "direct"
+  },
+  {
+    "chip": "RK3588",
+    "id": "example-recordings",
+    "name": "SenseVoice Small",
+    "task": "Speech Recognition",
+    "apps": [
+      "recordings"
+    ],
+    "outputs": [
+      {
+        "path": "sensevoice-20s.rknn",
+        "role": "main",
+        "sha": "fd871246233e28a7d7bb55db26a40bbad1406fa2c02e32ec20efef940c57752b",
+        "size": 485978518,
+        "member": "model.rknn"
+      },
+      {
+        "path": "sensevoice-20s-tokens.txt",
+        "role": "tokens",
+        "sha": "f449eb28dc567533d7fa59be34e2abca8784f771850c78a47fb731a31429a1dc",
+        "size": 315894,
+        "member": "tokens.txt"
+      }
+    ],
+    "sources": {
+      "Hugging Face": [
+        {
+          "path": "sensevoice-20s.rknn",
+          "url": "https://huggingface.co/Focalcrest/RK3588-Models/resolve/006fe9736a7499d3b0efc0ac86c1b958f6841f69/audio/asr/SenseVoice-Small/sensevoice-20s.rknn",
+          "size": 485978518,
+          "sha": "fd871246233e28a7d7bb55db26a40bbad1406fa2c02e32ec20efef940c57752b"
+        },
+        {
+          "path": "sensevoice-20s-tokens.txt",
+          "url": "https://huggingface.co/Focalcrest/RK3588-Models/resolve/006fe9736a7499d3b0efc0ac86c1b958f6841f69/audio/asr/SenseVoice-Small/sensevoice-20s-tokens.txt",
+          "size": 315894,
+          "sha": "f449eb28dc567533d7fa59be34e2abca8784f771850c78a47fb731a31429a1dc"
+        }
+      ]
+    },
+    "mode": "direct"
+  }
+]

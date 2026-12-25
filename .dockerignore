@@ -1,0 +1,12 @@
+**
+!portal/
+!portal/*.py
+!portal/*.json
+!portal/LICENSE-*
+!portal/web/
+!portal/web/index.html
+!portal/web/assets/
+!portal/web/assets/**/*.js
+!portal/web/assets/**/*.css
+!portal/web/assets/**/*.json
+!portal/web/assets/sdk-docs/**/*.md

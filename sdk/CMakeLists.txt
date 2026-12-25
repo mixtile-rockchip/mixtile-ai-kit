@@ -1,0 +1,23 @@
+cmake_minimum_required(VERSION 3.16)
+project(mixtile_ai_sdk VERSION 1.0 LANGUAGES C CXX)
+set(RKNN_ROOT "${CMAKE_CURRENT_SOURCE_DIR}/../runtime" CACHE PATH "Exported RKNN SDK")
+if(NOT EXISTS "${RKNN_ROOT}/include/rknn_api.h" OR NOT EXISTS "${RKNN_ROOT}/lib/librknnrt.so")
+    message(FATAL_ERROR "Run ./sdk/export-runtime.sh first or set RKNN_ROOT.")
+endif()
+
+add_library(mixtile_rknn SHARED mixtile_rknn.c)
+target_compile_features(mixtile_rknn PRIVATE c_std_11)
+target_include_directories(mixtile_rknn PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}" "${RKNN_ROOT}/include")
+target_link_libraries(mixtile_rknn PRIVATE "${RKNN_ROOT}/lib/librknnrt.so")
+set_target_properties(mixtile_rknn PROPERTIES SOVERSION 1 INSTALL_RPATH "$ORIGIN")
+
+add_executable(inspect_model examples/inspect_model.c)
+add_executable(classify examples/classify.cpp)
+target_compile_features(classify PRIVATE cxx_std_17)
+target_link_libraries(inspect_model PRIVATE mixtile_rknn)
+target_link_libraries(classify PRIVATE mixtile_rknn)
+set_target_properties(inspect_model classify PROPERTIES INSTALL_RPATH "$ORIGIN/../lib")
+
+install(TARGETS mixtile_rknn inspect_model classify LIBRARY DESTINATION lib RUNTIME DESTINATION bin)
+install(FILES "${RKNN_ROOT}/lib/librknnrt.so" DESTINATION lib)
+install(FILES mixtile_rknn.h "${RKNN_ROOT}/include/rknn_api.h" DESTINATION include)

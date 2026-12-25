@@ -1,0 +1,405 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mixtile AI Kit</title>
+<script src="/assets/preferences.js?v=0.1.0"></script>
+<link rel="stylesheet" href="/assets/platform.css?v=20261215-r15">
+<link rel="stylesheet" href="/assets/modules.css?v=20261215-r15">
+<link rel="stylesheet" href="/assets/monitor.css?v=20261215-r15">
+<link rel="stylesheet" href="/assets/settings.css?v=20261215-r15">
+<link rel="stylesheet" href="/assets/sdk-panel.css?v=20261215-r15">
+<link rel="stylesheet" href="/assets/converter.css?v=20261215-r15">
+<link rel="stylesheet" href="/assets/video-tasks.css?v=20261215-r15">
+<link rel="stylesheet" href="/assets/video-benchmark.css?v=20261215-r15">
+<link rel="stylesheet" href="/assets/vision-versions.css?v=20261215-r15">
+<link rel="stylesheet" href="/assets/project-handoff.css?v=20261215-r15">
+<link rel="stylesheet" href="/assets/classifiers.css?v=20261215-r15">
+<link rel="stylesheet" href="/assets/model-library.css?v=20261214-catalog">
+<link rel="stylesheet" href="/assets/api-center.css?v=20261215-r15">
+<link rel="stylesheet" href="/assets/docs-center.css?v=20261215-r15">
+<link rel="stylesheet" href="/assets/chat-ui.css?v=20261215-r15">
+<link rel="stylesheet" href="/assets/developer-releases.css?v=20261215-r15">
+<link rel="stylesheet" href="/assets/demos/examples.css">
+<link rel="stylesheet" href="/assets/shell.css?v=20261215-r15">
+<link rel="stylesheet" href="/assets/mixtile.css?v=20261214-hub">
+<link rel="stylesheet" href="/assets/access.css?v=20261215-r15"><style>
+html[data-soc] :is(.nav[data-category][hidden],.monitor-services,.llm-device,.llm-memory-card,#catalog-sync,#download-offline a[href="#sdk"],#vision-versions,.side .group:has(+.group)) {display:none!important}
+html[data-soc] .ex-category {flex:1 0 auto;white-space:nowrap}
+html[data-soc] .btn.unsupported-target:disabled {
+  color:var(--muted,#7b8491)!important;
+  background:transparent!important;
+  border-color:var(--line,#d6dbe1)!important;
+  box-shadow:none!important;
+  cursor:not-allowed;
+  opacity:.78;
+  filter:grayscale(1);
+}
+#host-card:not([hidden]) {margin:0 0 16px}
+#host-card[hidden], #rk1820-devices[hidden] {display:none}
+.host-cores {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(190px,100%),1fr));gap:6px 30px}
+#rk1820-devices:not([hidden]) {display:grid;gap:16px;margin:0 0 16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))}
+.rk-card {min-width:0;font-variant-numeric:tabular-nums}
+.rk-card header {display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.rk-card h2 {font-size:16px;margin:0}
+.rk-card header strong {font-size:13px}
+.rk-card header strong::before {content:"";display:inline-block;vertical-align:1px;width:7px;height:7px;border-radius:50%;background:currentColor;margin-right:6px}
+.rk-card p {font-size:12px;margin:6px 0 14px}
+.rk-card dl {display:grid;grid-template-columns:1fr 1.2fr 1.7fr;gap:12px;padding:14px 0;border-block:1px solid var(--line)}
+#host-card dl {grid-template-columns:repeat(2,1fr 1fr 1.6fr)}
+@media(max-width:1150px){#host-card dl {grid-template-columns:1fr 1fr 1.7fr}}
+@media(max-width:540px){#host-card dl,.rk-card dl {grid-template-columns:1fr 1fr} .rk-card dl>div:nth-child(3) {grid-column:1/-1}}
+.rk-card dt,.rk-card label {font-size:12px;color:var(--muted)}
+.rk-card dd {font-size:14px;font-weight:600;margin:6px 0 0}
+.rk-card h3 {font-size:14px;margin:14px 0 8px}
+.rk-card label {display:grid;align-items:center;gap:8px;grid-template-columns:auto minmax(32px,1fr) auto;min-height:26px}
+.card-cores label {grid-template-columns:auto minmax(25px,1fr) min(17em,65%)}
+.card-cores span {text-align:right}
+.rk-card progress {width:100%;height:7px;accent-color:var(--plot-teal)}
+.rk-card .available {color:var(--plot-teal)}
+.rk-card .unavailable {color:var(--plot-orange)}
+html[data-soc="RK1820"] .detail-pairs :is(dt:has(+ dd[id^="device-npu"]),dd[id^="device-npu"]) {display:none}
+#accelerator-cards {display:grid;gap:4px;line-height:1.4;font-size:12px;font-variant-numeric:tabular-nums}
+#accelerator-cards .available {color:var(--plot-teal)}
+#accelerator-cards .unavailable {color:var(--plot-orange)}
+html[data-soc="RK1820"] #npu-value {font-size:clamp(20px,2vw,28px)}
+#downloadlist .unsupported-target + small {color:var(--muted,#7b8491);font-size:12px}
+</style><script defer src="/assets/app-choices.js?v=3"></script></head><body><div class="shell">
+<aside id="platform-sidebar" class="side"><div class="brand"><img src="/assets/mixtile.svg" alt="Mixtile" width="108" height="27"><div><b>AI KIT</b><small>MULTI-PLATFORM AI SDK</small></div></div><nav aria-label="主导航">
+<div class="group">WORKSPACE</div>
+<a class="nav" href="#overview" data-page="overview"><svg class="ui-icon" aria-hidden="true"><use href="/assets/icons.svg#dashboard"></use></svg><span class="nav-label">Dashboard</span></a>
+<a class="nav" href="#device" data-page="device"><svg class="ui-icon" aria-hidden="true"><use href="/assets/icons.svg#device"></use></svg><span class="nav-label">Device Monitor</span></a>
+<a class="nav" href="#tasks" data-page="tasks"><svg class="ui-icon" aria-hidden="true"><use href="/assets/icons.svg#tasks"></use></svg><span class="nav-label">Task Center</span></a>
+<div class="group">MODEL CENTER</div>
+<a class="nav" href="#models" data-page="models"><svg class="ui-icon" aria-hidden="true"><use href="/assets/icons.svg#cube"></use></svg><span class="nav-label">Model Hub</span></a>
+<a class="nav" href="#convert" data-page="convert"><svg class="ui-icon" aria-hidden="true"><use href="/assets/icons.svg#switch"></use></svg><span class="nav-label">Model Converter</span></a>
+<div class="group">AI APPLICATIONS</div>
+<a class="nav" href="#examples/vision" data-page="examples" data-category="Vision"><svg class="ui-icon" aria-hidden="true"><use href="/assets/icons.svg#scan"></use></svg><span class="nav-label">Vision</span></a>
+<a class="nav" href="#examples/audio" data-page="examples" data-category="Audio"><svg class="ui-icon" aria-hidden="true"><use href="/assets/icons.svg#waveform"></use></svg><span class="nav-label">Audio</span></a>
+<a class="nav" href="#examples/language" data-page="examples" data-category="Language"><svg class="ui-icon" aria-hidden="true"><use href="/assets/icons.svg#chat"></use></svg><span class="nav-label">Language</span></a>
+<div class="group">DEVELOPER CENTER</div>
+<a class="nav" href="#sdk" data-page="sdk"><svg class="ui-icon" aria-hidden="true"><use href="/assets/icons.svg#sdk"></use></svg><span class="nav-label">SDK 下载与上手</span></a>
+<a class="nav" href="#docs" data-page="docs"><svg class="ui-icon" aria-hidden="true"><use href="/assets/icons.svg#book"></use></svg><span class="nav-label">Documentation</span></a>
+<a class="nav" href="#api" data-page="api"><svg class="ui-icon" aria-hidden="true"><use href="/assets/icons.svg#code"></use></svg><span class="nav-label">API Explorer</span></a>
+<a class="nav" href="#benchmark" data-page="benchmark"><svg class="ui-icon" aria-hidden="true"><use href="/assets/icons.svg#speed"></use></svg><span class="nav-label">Benchmark</span></a>
+<div class="group">SYSTEM</div>
+<a class="nav" href="#settings" data-page="settings"><svg class="ui-icon" aria-hidden="true"><use href="/assets/icons.svg#settings"></use></svg><span class="nav-label">Settings</span></a>
+</nav></aside>
+<div id="nav-shade" aria-hidden="true"></div>
+<dialog id="jump-dialog" aria-label="快速查找">
+  <div class="jump-field"><svg class="ui-icon" aria-hidden="true"><use href="/assets/icons.svg#search"></use></svg>
+    <input id="jump-input" type="text" placeholder="搜索页面、应用、开发文档" autocomplete="off" autofocus role="combobox" aria-label="搜索页面、应用、开发文档" aria-controls="jump-list" aria-expanded="true">
+    <button type="button" class="top-icon" id="jump-close" aria-label="关闭"><svg class="ui-icon" aria-hidden="true"><use href="/assets/icons.svg#x"></use></svg></button>
+  </div>
+  <div id="jump-list" role="listbox" aria-label="搜索结果"></div>
+  <div class="jump-footer"><span id="jump-count" role="status"></span><span>↑ ↓ 选择　↵ 打开　Esc 关闭</span></div>
+</dialog>
+<main class="main"><header class="top">
+  <div class="top-left">
+    <button id="sidebar-toggle" class="sidebar-button" type="button" aria-controls="platform-sidebar" aria-expanded="true" aria-label="隐藏侧边栏"><svg class="ui-icon" aria-hidden="true"><use href="/assets/icons.svg#panel-left"></use></svg></button>
+    <div class="crumb"><strong id="crumb">Dashboard</strong></div>
+  </div>
+  <div class="topright">
+    <button class="jump-open" id="jump-open" type="button" aria-label="快速查找" aria-haspopup="dialog" aria-keyshortcuts="Control+k Meta+k"><svg class="ui-icon" aria-hidden="true"><use href="/assets/icons.svg#search"></use></svg><span>快速查找</span><kbd>Ctrl K</kbd></button>
+    <span class="monitor-live" id="monitor-state">正在采样</span>
+    <button type="button" id="language-toggle" class="top-icon" aria-label="Switch to English" lang="en"><svg class="ui-icon" aria-hidden="true"><use href="/assets/icons.svg#translation"></use></svg><span>EN</span></button>
+    <button type="button" id="theme-toggle" class="top-icon" aria-label="切换主题"><svg class="ui-icon" aria-hidden="true"><use href="/assets/icons.svg#moon"></use></svg></button>
+  </div>
+</header>
+<div class="content">
+<section id="examples" class="page hidden"><div id="example-catalog"></div></section>
+<section id="overview" class="page">
+  <div class="pagehead monitor-header">
+    <div><h1>Dashboard</h1><div class="sub">实时硬件监控 <span id="monitor-interval"></span></div></div>
+    <div class="monitor-controls">
+      <span class="monitor-timestamp"><span id="monitor-time-label">更新于</span> <time id="monitor-time">—</time></span>
+      <div class="range-toggle" role="group" aria-label="图表时间范围">
+        <button type="button" data-range="15" aria-pressed="false">15 秒</button>
+        <button type="button" data-range="30" aria-pressed="false">30 秒</button>
+        <button type="button" data-range="60" aria-pressed="true">60 秒</button>
+      </div>
+      <button id="monitor-freeze" class="btn" type="button" aria-pressed="false" disabled>暂停显示</button>
+    </div>
+  </div>
+  <div id="example-activity" class="card" hidden></div>
+  <div class="grid monitor-overview">
+    <article class="card monitor-tile" style="--metric:var(--plot-blue)">
+      <div class="metric-heading"><svg class="ui-icon" aria-hidden="true"><use href="/assets/icons.svg#chip"></use></svg><h2>CPU</h2></div>
+      <div class="statvalue" id="cpu-value">—</div>
+      <div class="telemetry-details"><span id="cpu-count">总占用率</span><span>窗口峰值 <strong id="cpu-peak">—</strong></span><span id="cpu-average"></span></div>
+      <div class="telemetry-chart" data-chart="cpu"></div>
+    </article>
+    <article class="card monitor-tile" style="--metric:var(--plot-violet)">
+      <div class="metric-heading"><svg class="ui-icon" aria-hidden="true"><use href="/assets/icons.svg#memory"></use></svg><h2>Memory</h2></div>
+      <div class="statvalue" id="memory-value">—</div>
+      <div class="telemetry-details"><span>已用 <strong id="memory-used">—</strong></span><span>可用 <strong id="memory-available">—</strong></span><span>总计 <strong id="memory-total">—</strong></span></div>
+      <div class="telemetry-chart" data-chart="memory"></div>
+    </article>
+    <article class="card monitor-tile" style="--metric:var(--plot-teal)">
+      <div class="metric-heading"><svg class="ui-icon" aria-hidden="true"><use href="/assets/icons.svg#chip"></use></svg><h2>NPU</h2></div>
+      <div class="statvalue" id="npu-value">—</div>
+      <div class="telemetry-details">
+        <div class="npu-frequency"><span>频率 <strong id="npu-freq">—</strong></span><div class="telemetry-chart frequency-chart" data-chart="frequency" data-compact></div></div>
+        <div class="npu-readings" data-legend="npu" hidden>
+          <span class="legend" style="--series:var(--plot-blue)">核 0<strong id="npu-core-0">—</strong></span>
+          <span class="legend" style="--series:var(--plot-teal)">核 1<strong id="npu-core-1">—</strong></span>
+          <span class="legend" style="--series:var(--plot-orange)">核 2<strong id="npu-core-2">—</strong></span>
+        </div>
+      </div>
+      <div class="telemetry-chart" data-chart="npu"></div>
+    </article>
+    <article class="card monitor-tile" style="--metric:var(--plot-slate)">
+      <div class="metric-heading"><svg class="ui-icon" aria-hidden="true"><use href="/assets/icons.svg#drive"></use></svg><h2>Storage</h2></div>
+      <div class="statvalue" id="storage-value">—</div>
+      <div class="telemetry-details"><span>根分区已用 <strong id="storage-used">—</strong></span><span>可用 <strong id="storage-available">—</strong></span><span>总计 <strong id="storage-total">—</strong></span></div>
+      <div class="telemetry-chart" data-chart="storage"></div>
+    </article>
+    <article class="card monitor-tile wide" style="--metric:var(--plot-orange)">
+      <div class="metric-heading"><svg class="ui-icon" aria-hidden="true"><use href="/assets/icons.svg#temperature"></use></svg><h2>Temperature</h2></div>
+      <div class="telemetry-details" data-legend="temperature">
+        <span class="legend" style="--series:var(--plot-orange)">CPU <strong id="temperature-cpu">—</strong></span>
+        <span class="legend" style="--series:var(--plot-violet)">GPU <strong id="temperature-gpu">—</strong></span>
+        <span class="legend" style="--series:var(--plot-teal)">NPU <strong id="temperature-npu">—</strong></span>
+      </div>
+      <div class="telemetry-chart" data-chart="temperature"></div>
+    </article>
+    <article class="card monitor-tile wide">
+      <div class="metric-heading"><svg class="ui-icon" aria-hidden="true"><use href="/assets/icons.svg#network"></use></svg><h2>Network</h2><small class="muted" id="network-interfaces">—</small></div>
+      <div class="telemetry-details" data-legend="network">
+        <span class="legend" style="--series:var(--plot-blue)">下载 <strong id="network-rx">—</strong></span>
+        <span class="legend" style="--series:var(--plot-teal)">上传 <strong id="network-tx">—</strong></span>
+      </div>
+      <div class="telemetry-chart" data-chart="network"></div>
+    </article>
+    <article class="card monitor-cores" hidden>
+      <div class="metric-heading"><svg class="ui-icon" aria-hidden="true"><use href="/assets/icons.svg#chip"></use></svg><h2>CPU 每核占用率</h2></div>
+      <div id="core-grid" class="core-grid"></div>
+    </article>
+    <article class="card monitor-services">
+      <div class="metric-heading"><svg class="ui-icon" aria-hidden="true"><use href="/assets/icons.svg#terminal"></use></svg><h2>推理服务</h2><span class="muted" id="service-summary">—</span><a class="service-diagnostics" href="#device?diagnostics=1">检查运行环境</a></div>
+      <div class="grid service-grid">
+        <a class="service-row" href="#vision" id="service-open-yolo26"><svg class="ui-icon" aria-hidden="true"><use href="/assets/icons.svg#scan"></use></svg><div><b>YOLO26</b><small>目标检测<span id="service-port-yolo26"></span></small></div><span class="pill" id="service-yolo26">—</span></a>
+        <a class="service-row" href="#chat" id="service-open-rkllm"><svg class="ui-icon" aria-hidden="true"><use href="/assets/icons.svg#chat"></use></svg><div><b>RKLLM</b><small>Qwen2.5-0.5B<span id="service-port-rkllm"></span></small></div><span class="pill" id="service-rkllm">—</span></a>
+      </div>
+    </article>
+  </div>
+  <p class="muted" id="portal-revision" hidden></p>
+  <dialog id="telemetry-detail" aria-labelledby="telemetry-detail-title">
+    <div class="monitor-dialog-head">
+      <div><h2 id="telemetry-detail-title"></h2><span id="detail-period" class="muted"></span></div>
+      <div class="monitor-dialog-actions">
+        <button class="btn icon-button" type="button" id="detail-pause"></button>
+        <button class="btn icon-button" type="button" id="detail-download"><svg class="ui-icon" aria-hidden="true"><use href="/assets/icons.svg#download"></use></svg>CSV</button>
+        <button class="monitor-icon" id="detail-close" type="button"><svg class="ui-icon" aria-hidden="true"><use href="/assets/icons.svg#x"></use></svg></button>
+      </div>
+    </div>
+    <div class="telemetry-chart" id="detail-chart"></div>
+    <div class="detail-stats"><table class="table"><thead id="detail-labels"></thead><tbody id="detail-values"></tbody></table></div>
+  </dialog>
+</section>
+
+<section id="device" class="page hidden">
+  <div class="pagehead monitor-header"><div><h1>Device Monitor</h1><div class="sub">硬件、运行环境与板载温度传感器</div></div>
+    <div class="page-actions"><a class="btn icon-button" href="#overview"><svg class="ui-icon" aria-hidden="true"><use href="/assets/icons.svg#dashboard"></use></svg>查看实时趋势</a>
+      <button class="btn icon-button" id="device-refresh" type="button"><svg class="ui-icon" aria-hidden="true"><use href="/assets/icons.svg#refresh"></use></svg>刷新设备</button></div></div>
+  <article id="host-card" class="card rk-card" hidden>
+    <header><h2>RK3588 · Host</h2><strong class="available">Online</strong></header>
+    <dl></dl><h3>NPU core utilization</h3><div class="host-cores"></div>
+  </article>
+  <div id="rk1820-devices" hidden></div>
+  <div class="grid detail-grid">
+    <article class="card">
+      <div class="metric-heading"><svg class="ui-icon" aria-hidden="true"><use href="/assets/icons.svg#device"></use></svg><h2>主机与系统</h2></div>
+      <table class="table detail-table" id="devtable"><tbody><tr><td class="muted">正在读取设备信息…</td></tr></tbody></table>
+    </article>
+    <article class="card">
+      <div class="metric-heading"><svg class="ui-icon" aria-hidden="true"><use href="/assets/icons.svg#chip"></use></svg><h2>推理环境</h2></div>
+      <dl class="detail-pairs">
+        <dt>系统 RKNN Runtime</dt><dd id="device-rknn-runtime">—</dd>
+        <dt>NPU devfreq</dt><dd id="device-npu-node">—</dd>
+        <dt>NPU 当前频率</dt><dd id="device-npu-frequency">—</dd>
+        <dt>NPU 核心占用率</dt><dd id="device-npu-cores">—</dd>
+        <dt>采样网卡</dt><dd id="device-network">—</dd>
+      </dl>
+    </article>
+    <article class="card detail-span">
+      <div class="metric-heading"><svg class="ui-icon" aria-hidden="true"><use href="/assets/icons.svg#temperature"></use></svg><h2>温度传感器</h2><span id="device-sensor-time" class="muted"></span></div>
+      <dl class="sensor-grid" id="device-thermal"><div class="sensor-cell"><dt>正在读取</dt><dd>—</dd></div></dl>
+    </article>
+  </div>
+</section>
+<section id="sdk" class="page hidden">
+  <div class="pagehead">
+    <div><h1>SDK 快速上手</h1><div id="sdk-package-target" class="sub"></div></div>
+    <div class="release-actions">
+      <a class="btn" href="/?doc=deploy#docs">部署指南</a>
+    </div>
+  </div>
+  <div id="sdk-start"></div>
+</section>
+<section id="docs" class="page hidden"></section>
+<section id="models" class="page model-library hidden">
+  <div class="pagehead">
+    <div><h1>Model Hub</h1><div class="sub" id="model-download-mode">正在检查下载环境…</div></div>
+    <div class="page-actions" id="library-actions">
+      <a class="btn" href="#convert?classifiers=1">自定义分类</a>
+      <button class="btn primary icon-button" id="import-package"><svg class="ui-icon" aria-hidden="true"><use href="/assets/icons.svg#upload"></use></svg>导入模型包</button>
+    </div>
+  </div>
+  <div id="hub-status" hidden></div>
+  <p class="library-feedback" id="download-status" role="status"></p>
+  <article class="card library-panel" id="download-online">
+    <div class="library-toolbar">
+      <div id="model-tabs" role="group"></div>
+      <div class="on-sync">
+        <span id="catalog-updated" role="status"></span>
+        <button type="button" class="btn" id="catalog-network" hidden></button>
+        <button type="button" class="btn" id="catalog-sync"></button>
+        <button type="button" class="btn icon-button" onclick="loadModelHub()"><svg class="ui-icon" aria-hidden="true"><use href="/assets/icons.svg#refresh"></use></svg>刷新</button>
+      </div>
+      <div id="chip-shortcuts"></div>
+      <div class="library-filters" id="download-filters">
+        <label class="library-query"><svg class="ui-icon" aria-hidden="true"><use href="/assets/icons.svg#search"></use></svg><input class="library-search" id="download-search" type="search" placeholder="搜索模型、任务或格式" aria-label="搜索模型、任务或格式"></label>
+      </div>
+    </div>
+    <div id="catalog-help"><span id="download-results" role="status"></span><span id="catalog-tip"></span></div>
+    <div id="downloadlist" class="library-deck">正在加载模型目录…</div>
+    <div id="catalog-pages"></div>
+  </article>
+</section>
+<section id="chat" class="page hidden" data-llm-chat></section>
+<section id="convert" class="page hidden" data-converter></section>
+<section id="benchmark" class="page hidden">
+  <div class="pagehead"><div><h1>Benchmark</h1><div class="sub">YOLO26s FP16 单图稳态基准</div></div><button class="btn primary icon-button" type="button" id="yolorun"><svg class="ui-icon" aria-hidden="true"><use href="/assets/icons.svg#play"></use></svg><span>运行稳态测试</span></button></div>
+  <article class="card vb" id="video-benchmark" hidden></article>
+  <div class="grid tiles benchmark-metrics">
+    <div class="card"><div class="metric-heading"><svg class="ui-icon" aria-hidden="true"><use href="/assets/icons.svg#speed"></use></svg><h2>平均延迟</h2></div><div class="statvalue" id="ymean">—</div><div class="statnote">全部测量调用的平均值</div></div>
+    <div class="card"><div class="metric-heading"><svg class="ui-icon" aria-hidden="true"><use href="/assets/icons.svg#tasks"></use></svg><h2>P95 延迟</h2></div><div class="statvalue" id="yp95">—</div><div class="statnote">95% 的调用在此耗时以内</div></div>
+    <div class="card"><div class="metric-heading"><svg class="ui-icon" aria-hidden="true"><use href="/assets/icons.svg#device"></use></svg><h2>吞吐率</h2></div><div class="statvalue" id="yfps">—</div><div class="statnote">按平均延迟折算的帧率</div></div>
+  </div>
+  <div class="grid benchmark-detail module-section">
+    <article class="card">
+      <div class="metric-heading"><svg class="ui-icon" aria-hidden="true"><use href="/assets/icons.svg#speed"></use></svg><h2>延迟对比</h2></div>
+      <div id="bench-chart" class="latency-chart module-empty"><svg class="ui-icon" aria-hidden="true"><use href="/assets/icons.svg#speed"></use></svg><p>运行测试后显示 P50、平均值和 P95。</p></div>
+      <dl id="bench-meta" class="detail-pairs" hidden></dl>
+      <p class="muted run-note">复用一次 RKNN 初始化；计时覆盖预处理、NPU 推理与后处理。</p>
+      <p class="run-status muted" id="bench-status" role="status"></p>
+    </article>
+    <article class="card">
+      <div class="metric-heading"><svg class="ui-icon" aria-hidden="true"><use href="/assets/icons.svg#image"></use></svg><h2>测试样图结果</h2></div>
+      <div id="bench-empty" class="module-empty"><svg class="ui-icon" aria-hidden="true"><use href="/assets/icons.svg#image"></use></svg><p>完成一次基准测试后显示标注图。</p></div>
+      <img id="yimg" class="bench-image" hidden alt="YOLO26s 基准测试样图和检测框">
+      <div id="ydets" class="table-wrap"></div>
+    </article>
+  </div>
+  <article class="card module-section">
+    <div class="metric-heading"><svg class="ui-icon" aria-hidden="true"><use href="/assets/icons.svg#scan"></use></svg><h2>常驻服务请求耗时</h2></div>
+    <p class="muted run-note">上传单张图像，测量常驻 YOLO26 服务的一次请求。</p>
+    <div class="file-actions"><label class="run-file" for="inferfile">选择图像<input id="inferfile" type="file" accept="image/jpeg,image/png,image/webp"></label><button class="btn" type="button" id="inferbtn">上传并推理</button></div>
+    <p id="inferstatus" class="muted run-status" role="status">JPEG、PNG 或 WebP，最大 25 MiB。</p>
+    <div id="inferresults" class="table-wrap"></div>
+  </article>
+</section>
+<section id="api" class="page hidden" data-api-center></section>
+
+<section id="tasks" class="page hidden">
+  <div class="pagehead"><div><h1>Task Center</h1><div class="sub">查看转换进度，浏览和下载模型。</div></div></div>
+  <div class="grid tiles" style="grid-template-columns:repeat(2,minmax(0,1fr))">
+    <article class="card source-card"><div class="metric-heading"><svg class="ui-icon" aria-hidden="true"><use href="/assets/icons.svg#switch"></use></svg><h2>模型转换</h2></div><p id="task-converter-summary">正在读取转换队列…</p><a href="#convert">打开转换器</a></article>
+    <article class="card source-card"><div class="metric-heading"><svg class="ui-icon" aria-hidden="true"><use href="/assets/icons.svg#download"></use></svg><h2>模型库</h2></div><p>浏览官方来源与可下载文件。</p><a href="#models">打开模型库</a></article>
+  </div>
+  <article class="card module-section">
+    <div class="task-heading"><div class="metric-heading"><svg class="ui-icon" aria-hidden="true"><use href="/assets/icons.svg#tasks"></use></svg><h2>转换任务</h2><span id="tasks-count"></span></div>
+      <div class="task-controls"><label><svg class="ui-icon" aria-hidden="true"><use href="/assets/icons.svg#search"></use></svg><input id="task-filter" type="search" autocomplete="off"></label><select id="task-status"></select>
+      <button class="btn" id="task-refresh" type="button"><svg class="ui-icon" aria-hidden="true"><use href="/assets/icons.svg#refresh"></use></svg></button></div></div>
+    <div id="task-converter-empty" class="module-empty"><svg class="ui-icon" aria-hidden="true"><use href="/assets/icons.svg#tasks"></use></svg><p>暂无转换记录。</p></div>
+    <div id="task-converter-list" class="table-wrap hidden"></div>
+  </article>
+</section>
+<section id="settings" class="page hidden">
+  <div class="pagehead"><div><h1>Settings</h1><p class="sub">网络设置保存在设备上，其余偏好保存在此浏览器。</p></div></div>
+  <form aria-label="平台设置">
+    <div class="settings-layout">
+      <div class="settings-group">
+        <section class="card settings-card" aria-labelledby="settings-appearance">
+          <div class="metric-heading"><svg class="ui-icon" aria-hidden="true"><use href="/assets/icons.svg#settings"></use></svg><h2 id="settings-appearance">界面外观</h2></div>
+          <label class="settings-preference"><span>界面语言</span>
+            <select id="language-setting" data-preference="language"><option value="zh" lang="zh-CN">简体中文</option><option value="en" lang="en">English</option></select>
+          </label>
+          <label class="settings-preference"><span>主题</span>
+            <select data-preference="theme"><option value="mixtile">Mixtile（默认）</option><option value="light">浅色（白色）</option><option value="dark">深色（黑色）</option><option value="system">跟随系统</option></select>
+          </label>
+          <label class="settings-preference"><span>显示密度</span>
+            <select data-preference="density"><option value="comfortable">舒展</option><option value="compact">紧凑</option></select>
+          </label>
+          <label class="settings-preference"><span>导航侧栏<small>自动模式会在小屏幕收起侧栏。</small></span>
+            <select id="sidebar-setting" data-preference="sidebar"><option value="auto">自动</option><option value="visible">显示</option><option value="hidden">隐藏</option></select>
+          </label>
+        </section>
+        <section class="card settings-card" aria-labelledby="settings-workspace">
+          <div class="metric-heading"><svg class="ui-icon" aria-hidden="true"><use href="/assets/icons.svg#dashboard"></use></svg><h2 id="settings-workspace">工作区</h2></div>
+          <label class="settings-preference"><span>启动页<small>打开平台首页时进入此页面。</small></span>
+            <select data-preference="startup">
+              <option value="overview">Dashboard</option><option value="device">Device Monitor</option>
+              <option value="tasks">Task Center</option><option value="models">Model Hub</option>
+              <option value="convert">Model Converter</option><option value="chat">LLM Chat</option><option value="sdk">SDK 下载与上手</option><option value="docs">Documentation</option><option value="api">API Explorer</option>
+            </select>
+          </label>
+        </section>
+      </div>
+      <div class="settings-group"><section class="card settings-card" aria-labelledby="settings-monitor">
+        <div class="metric-heading"><svg class="ui-icon" aria-hidden="true"><use href="/assets/icons.svg#device"></use></svg><h2 id="settings-monitor">监控设置</h2></div>
+        <label class="settings-preference"><span>面板刷新间隔<small>设备继续每秒采样，图表保留原始采样点。</small></span>
+          <select data-preference="refresh"><option value="1">1 秒</option><option value="2">2 秒</option><option value="5">5 秒</option></select>
+        </label>
+        <label class="settings-preference"><span>趋势时间窗</span>
+          <select data-preference="range"><option value="15">15 秒</option><option value="30">30 秒</option><option value="60">60 秒</option></select>
+        </label>
+        <label class="settings-preference"><span>温度单位</span>
+          <select data-preference="temperature"><option value="celsius">摄氏 °C</option><option value="fahrenheit">华氏 °F</option></select>
+        </label>
+        <label class="settings-preference"><span>显示 CPU 每核图</span><input type="checkbox" data-preference="showCores"></label>
+        <label class="settings-preference"><span>显示仪表盘推理服务</span><input type="checkbox" data-preference="showServices"></label>
+      </section>
+      <section class="card settings-card" aria-labelledby="settings-shortcuts">
+        <div class="metric-heading"><svg class="ui-icon" aria-hidden="true"><use href="/assets/icons.svg#command"></use></svg><h2 id="settings-shortcuts">快捷操作</h2></div>
+        <dl class="shortcut-list">
+          <div><dt>查找页面和应用</dt><dd><kbd data-modifier>Ctrl</kbd> <kbd>K</kbd></dd></div>
+          <div><dt>切换侧栏</dt><dd><kbd data-modifier>Ctrl</kbd> <kbd>B</kbd></dd></div>
+          <div><dt>搜索当前文档库</dt><dd><kbd>/</kbd></dd></div>
+          <div><dt>退出专注阅读或关闭弹窗</dt><dd><kbd>Esc</kbd></dd></div>
+        </dl>
+      </section></div>
+    </div>
+    <div class="settings-actions"><button class="btn" id="settings-reset" type="button">恢复默认设置</button><span class="muted" id="settings-status" role="status"></span></div>
+  </form>
+</section>
+</div></main></div>
+<script defer src="/assets/locale.js?v=demand-3"></script>
+<script defer src="/assets/vendor/highlight-11.11.1.min.js"></script>
+<script defer src="/assets/project-handoff.js?v=20261215-r15"></script>
+<script defer src="/assets/vision-versions.js?v=20261215-r15"></script>
+<script defer src="/assets/video-tasks.js?v=20261215-r15"></script>
+<script defer src="/assets/video-benchmark.js?v=20261215-r15"></script>
+<link rel="stylesheet" href="/assets/library.css?v=hub1">
+<script defer src="/assets/packages.js?v=hub1"></script>
+<script defer src="/assets/workspace.js?v=board-3"></script>
+<link rel="stylesheet" href="/assets/model-lab.css?v=20261215-r15">
+<script defer src="/assets/model-lab.js?v=demand-3"></script>
+<script defer src="/assets/hub-downloads.js?v=demand-3"></script>
+<script defer src="/assets/task-center.js?v=20261214-y5"></script>
+<script defer src="/assets/inference.js?v=20261215-r15"></script>
+<script defer src="/assets/telemetry-chart.js?v=20261215-r15"></script>
+<script defer src="/assets/monitor.js?v=20261222-stable3"></script>
+<script defer src="/assets/classifiers.js?v=20261215-r15"></script>
+<script defer src="/assets/converter.js?v=demand-3"></script>
+<script defer src="/assets/api-center.js?v=20261215-r15"></script>
+<script defer src="/assets/docs-center.js?v=20261215-r15"></script>
+<script defer src="/assets/developer-releases.js?v=demand-3"></script>
+<script defer src="/assets/demos/app-models.js?v=20261214-use"></script>
+<script defer src="/assets/chat-ui.js?v=20261214-app1"></script>
+<script defer src="/assets/sdk-panel.js?v=20261222-stable3"></script>
+<script defer src="/assets/platform.js?v=demand-3"></script>
+<script defer src="/assets/quick-jump.js?v=demand-3"></script>
+<script defer src="/assets/settings.js?v=20261215-r15"></script>
+<script defer src="/assets/vendor/qrcode.js?v=1.4.4"></script>
+<script defer src="/assets/access.js?v=all-ip-1"></script>
+<script defer src="/assets/demos/examples.js?v=demand-3"></script><script defer src="/assets/system-update.js?v=0.1.0"></script>
+</body></html>

@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "id": "sepformer-libri2mix",
+  "name": "SepFormer Libri2Mix",
+  "version": "1.0",
+  "task": "audio-separation",
+  "runtime": "onnx-cpu",
+  "sample_rate": 8000,
+  "seconds": 6,
+  "outputs": ["Speaker 1", "Speaker 2"]
+}

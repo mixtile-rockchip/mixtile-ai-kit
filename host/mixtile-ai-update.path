@@ -1,0 +1,9 @@
+[Unit]
+Description=Watch for Mixtile AI update requests
+
+[Path]
+PathExists=/var/lib/mixtile-ai/inbox/request
+Unit=mixtile-ai-update.service
+
+[Install]
+WantedBy=multi-user.target
