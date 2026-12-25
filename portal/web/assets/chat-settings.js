@@ -58,11 +58,13 @@ window.chatSettings = (() => {
       ref.current.close();
     }
     const sizes = defaults.contexts.filter(n => n >= 2048 || n === current.context || n === defaults.context_tokens);
+    const label = n => contextLabel(n) + (!defaults.fast_context_tokens ? "" :
+      n <= defaults.fast_context_tokens ? t(" · 快速", " · Fast") : t(" · 长上下文", " · Long"));
     const picker = h("select", {className:"app-model-picker", "aria-label":t("上下文长度", "Context window"),
       value:current.context, disabled:locked || sizes.length < 2,
       title:locked ? t("卸载模型后可调整上下文长度。", "Unload the model to change the context window.") : t("上下文长度（tokens）", "Context window in tokens"),
       onChange:e => persist(options(defaults, adjustedSettings(current, {context_tokens:Number(e.target.value)})))},
-      sizes.map(n => h("option", {value:n, key:n}, t("上下文 ", "Context ") + contextLabel(n))));
+      sizes.map(n => h("option", {value:n, key:n}, t("上下文 ", "Context ") + label(n))));
     const field = (title, id, value, max) => h("label", null, title, h("input", {
       name:id, type:"number", min:id === "max_output_tokens" ? 2 : 1, max, step:1, required:true,
       value:value || "", onChange:e => change({[id]:Number(e.target.value)})}));
@@ -77,7 +79,7 @@ window.chatSettings = (() => {
           h("div", {className:"rk-chat-fields"},
             h("label", null, t("上下文（tokens）", "Context (tokens)"), h("select", {name:"context_tokens", value:form.context,
               disabled:defaults.contexts.length === 1, onChange:e => change({context_tokens:Number(e.target.value)})},
-              defaults.contexts.map(n => h("option", {value:n, key:n}, contextLabel(n))))),
+              defaults.contexts.map(n => h("option", {value:n, key:n}, label(n))))),
             field(t("最大输出（tokens）", "Max output (tokens)"), "max_output_tokens", form.output, form.context - defaults.reserve - 1),
             h("label", null, t("输入单位", "Input unit"), h("select", {name:"unit", value:form.tokens ? "tokens" : "bytes",
               disabled:!defaults.token_input, onChange:e => {

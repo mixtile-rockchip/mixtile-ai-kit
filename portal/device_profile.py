@@ -85,13 +85,13 @@ def render_page(web, caps):
     if (TARGET == "rk3588" or pcie) and os.getenv("AI_CENTER_UI_ONLY") != "1":
         page = page.replace("</head>", '<link rel="stylesheet" href="/assets/rk1820.css?v=11"></head>')
         page = re.sub(r'<script defer src="/assets/chat-ui\.js[^"]*"></script>',
-                      '<script defer src="/assets/chat-settings.js?v=3"></script>'
+                      '<script defer src="/assets/chat-settings.js?v=4"></script>'
                       '<script defer src="/assets/rk1820-apps.js?v=16"></script>'
                       '<script defer src="/assets/chat-rk1820.js?v=11"></script>', page)
         if pcie:
             page = page.replace("</body>", '<script defer src="/assets/rk1820-runtime.js?v=2"></script>'
                                 '<script defer src="/assets/rk1820.js?v=8"></script></body>')
-    scripts = "app-choices|workspace|model-lab|hub-downloads|rk1820(?:-apps|-runtime)?|demos/examples|chat-settings|platform|locale|developer-releases|settings|docs-center|sdk-panel|monitor|access|quick-jump"
+    scripts = "app-choices|workspace|model-lab|hub-downloads|rk1820(?:-apps|-runtime)?|demos/examples|platform|locale|developer-releases|settings|docs-center|sdk-panel|monitor|access|quick-jump"
     page = re.sub(rf"(/assets/(?:{scripts})\.(?:js|css))\?v=[\w.-]+", r"\1?v=devices-2", page)
     active = {c["category"] for c in caps["items"]}
     for category in {"Vision", "Language", "Audio"} - active:

@@ -16,7 +16,7 @@ from urllib.parse import quote, urlsplit
 from urllib.request import build_opener, HTTPRedirectHandler, Request
 
 from model_lab import BAD_MOBILE
-from model_catalog import HF, MS, ZOO, REPO, save, model_network_allowed, manual_model_network
+from model_catalog import HF, MS, ZOO, REPO, save, model_network_allowed, manual_model_network, release_extension
 from model_converter import ConverterError, receive_json
 from model_library import valid_filename, open_regular
 
@@ -107,8 +107,17 @@ def release_manifest(item, provider):
         files.append(dict(path=item["name"]+"/"+name, relative=name, url=url,
                           size=spec[0], sha=spec[1], git=""))
     files.sort(key=lambda f:f["path"].endswith((".rknn", ".rkllm")))
+    change = release_extension(item["name"], release) if chip == "RK1820" else None
+    reuse = []
+    if change:
+        prefix = change["folder"] + "/"
+        reuse = [f for f in files if not f["relative"].startswith(prefix)]
+        files = [f for f in files if f["relative"].startswith(prefix)]
+        if not files or not reuse:
+            raise Issue("invalid")
     return dict(key=item["id"], provider=provider, source=item["source"], repo=item["repo"],
-                revision=ref, folder=item["name"], release_chip=chip, files=files, created=time.monotonic())
+                revision=ref, folder=item["name"], release_chip=chip, files=files, created=time.monotonic(),
+                extension=change, reuse=reuse)
 
 
 def install_rk1820(job, data, files):
@@ -118,13 +127,32 @@ def install_rk1820(job, data, files):
         raise Issue("storage")
     root.mkdir(exist_ok=True)
     dest = root / data["folder"]
-    if dest.is_symlink() or dest.exists():
+    change = data.get("extension")
+    if dest.is_symlink() or dest.exists() != bool(change):
         raise Issue("storage")
+    if change:
+        if (dest / ".complete").read_text().strip() != change["from"]:
+            raise Issue("expired")
+        job.update(state="importing")
+        for file in data["reuse"]:
+            digest = hashlib.sha256()
+            with open_regular(dest / file["relative"]) as stream:
+                for block in iter(lambda: stream.read(BLOCK), b""):
+                    if job.cancel.is_set():
+                        raise Issue("cancelled")
+                    digest.update(block)
+            if digest.hexdigest() != file["sha"]:
+                raise Issue("integrity")
     with tempfile.TemporaryDirectory(dir=root, prefix=".download-") as tmp:
         stage = Path(tmp)
         job.download_files(data, files, stage)
         (stage/".complete").write_text(data["revision"])
-        stage.rename(dest)
+        if change:
+            # Publish the whole new graph set at once. Existing sessions keep their files.
+            (stage / change["folder"]).rename(dest / change["folder"])
+            (stage / ".complete").replace(dest / ".complete")
+        else:
+            stage.rename(dest)
     job.update(state="done", installed_folder=str(dest),
                results=[dict(name=f["relative"], reused=False) for f in files])
 
@@ -483,7 +511,7 @@ class HubDownloads:
         allow = item["source"] == HF and (body.get("mirror") is True or bool(item.get("recipe")))
         with self.lock:
             for token, data in reversed(self.cache.items()):
-                if (data["key"]==key and time.monotonic()-data["created"] < 300 and
+                if (not item.get("pinned") and data["key"]==key and time.monotonic()-data["created"] < 300 and
                         data["mirror"] == allow):
                     return public_manifest(token,data,self.project)
         if not self.listing.acquire(False):

@@ -16,6 +16,7 @@ SAMPLES = Path(__file__).resolve().parent / "web/assets/demos"
 TOOLS = Path(os.environ.get("RK1820_TOOLS", "/data/rk1820-validation"))
 DEFAULT = "Qwen2.5-0.5B-Instruct"
 IMAGES = ("coffee.jpg", "chelsea.jpg", "bus.jpg")
+FAST_EXPORT = "2k"
 
 
 def downloaded(path):
@@ -85,7 +86,7 @@ class Model:
 
     @property
     def weights(self):
-        return self.folder.parent if self.folder.name == "single-card" else self.folder
+        return self.folder.parent if self.folder.name in ("single-card", FAST_EXPORT) else self.folder
 
     @property
     def encoder(self):
@@ -106,7 +107,9 @@ class Model:
     @property
     def tail_runner(self):
         if self.packaged_chat:
-            return TOOLS / "apps/chat-tail" if self.name == "Qwen3-4B" else None
+            if self.name == "Qwen3-4B" and self.folder.name != FAST_EXPORT:
+                return TOOLS / "apps/chat-tail"
+            return None
         if self.runner == "segments" and self.task == "chat":
             runner = self.folder / "chat-tail"
             if os.access(runner, os.X_OK):
@@ -119,6 +122,8 @@ class Model:
             if context > limit:
                 raise ValueError("No single-card export supports the selected context.")
             return replace(self, folder=folder, runner="segments", args=())
+        if self.packaged_chat and 0 < context <= fast_context(self.name, self.folder):
+            return replace(self, folder=self.folder / FAST_EXPORT)
         if self.tail_runner and not self.packaged_chat:
             for limit, folder, _ in segment_packages(self.name):
                 if not (folder / "chat-tail").exists() and limit >= context:
@@ -185,7 +190,7 @@ def segment_profile(name, folder):
         data = json.loads(meta.read_text())
         native, compiled, verified = (data[k + "_context_tokens"] for k in ("native", "compiled", "verified"))
         cards = data.get("verified_cards", [2])
-        package = folder.parent if folder.name == "single-card" else folder
+        package = folder.parent if folder.name in ("single-card", FAST_EXPORT) else folder
         published = (name in SEGMENTS and package.name == name.removesuffix("-Instruct")
                      and (package / ".complete").is_file())
         if (isinstance(cards, list) and cards and all(type(n) is int and n in (1, 2) for n in cards)
@@ -196,6 +201,17 @@ def segment_profile(name, folder):
     except (OSError, KeyError, TypeError, ValueError):
         pass
     return 0, ()
+
+
+def fast_context(name, folder):
+    """Keep older 32K-only installs usable until the compact graphs arrive."""
+    if name != "Qwen3-4B" or not folder:
+        return 0
+    compact = folder / FAST_EXPORT
+    if segment_profile(name, compact) != (2048, (2,)):
+        return 0
+    files = [compact / (name + s) for s in ("_seg0.rknn", "_seg1.rknn", "_seg0.safetensors")]
+    return 2048 if present([TOOLS / "apps/chat-pair", *files]) else 0
 
 
 def segment_packages(name):
@@ -318,10 +334,12 @@ def chat_command(model, devices, context=1024, output=96):
     if model.runner == "segments":
         prefix = str(model.weights / model.name)
         binary = "chat-vl" if model.image_chat else "chat-pair"
-        rope = prefix + "_seg0.safetensors"
+        # RoPE tables depend on the export window, unlike the shared weights.
+        tables = model.folder if model.folder.name == FAST_EXPORT else model.weights
+        rope = tables / (model.name + "_seg0.safetensors")
         return [model.tail_runner or TOOLS / "apps" / binary, "--model", model.folder / (model.name + "_seg0.rknn"),
                 "--weight", prefix + "_seg0.weight", "--vocab", prefix + ".tokenizer.gguf",
-                "--embed", prefix + ".embed.bin", *(["--rope-tensor", rope] if Path(rope).is_file() else []),
+                "--embed", prefix + ".embed.bin", *(["--rope-tensor", str(rope)] if rope.is_file() else []),
                 "--stage-count", "2", "--core-mask", "0xff", "--device-id", devices[0] + "#" + devices[-1],
                 "--ctx-size", str(context), "--bucket-size", "128", "--predict", str(output - 1)]
     args = ["rknn3_llm_cli", "-m", *model.args, "--device-id", devices[0],
@@ -363,6 +381,7 @@ def command(model, devices, prompt, image, work):
         # Published weights use the same resident binary as Chat. The original
         # conversion scripts are not part of a downloaded model package.
         context = min(2048, chat_context(model.runner, model.name, model.folder))
+        model = model.for_context(context)
         if model.tail_runner:
             env["RK1820_TAIL"] = "1"
         return chat_command(model, devices, context, min(1024, context // 2)), env

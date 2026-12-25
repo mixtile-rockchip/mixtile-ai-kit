@@ -53,6 +53,7 @@ def limits(runner, key=None, folder=None, vision=False):
     if runner == "segments" or extension > default:
         text_bytes = max(text_bytes, min(4 * context, 512 * 1024))
     return dict(input_bytes=jobs.CHAT_BYTES, context_tokens=default, max_context_tokens=context, history=True,
+                fast_context_tokens=jobs.models.fast_context(key, folder) if runner == "segments" else 0,
                 max_output_tokens=min(context // 2, 1024), reserve=384 if vision else 96,
                 contexts=[n for n in sizes if n < context] + [context],
                 token_input=runner != "host" and os.access(COUNTER, os.X_OK),

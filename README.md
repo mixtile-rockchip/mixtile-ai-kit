@@ -36,6 +36,11 @@ contain weights, graphs and related data such as labels and tokenizers.
 The board needs matching firmware and a PCIe driver.
 Grant the `video` group read/write access to `/dev/pcie-rkep-*` on the host.
 
+For **Qwen3-4B** on two RK1820 cards, select **2K · Fast** in Chat or
+choose a longer window to use the 32K export. If you already have the
+32K model, select **Download to device** in Model Hub once to add the
+2K files (36.27 MB). Both versions share the same weights.
+
 ## 2. Use the native SDK
 
 Follow the [native SDK guide](sdk/README.md) to inspect a model in C or

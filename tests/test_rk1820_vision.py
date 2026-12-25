@@ -2,6 +2,7 @@
 from dataclasses import dataclass
 from pathlib import Path
 import json
+import os
 import tempfile
 import sys
 from types import SimpleNamespace
@@ -114,6 +115,57 @@ class VisionTests(unittest.TestCase):
                 self.assertEqual(args[args.index("--ctx-size") + 1], "2048")
                 result = rk1820_models.parse(model, "Hi", "\x1eTOKEN5061\n\x1eTOKEN726973\n", root)
                 self.assertEqual(result, {"text": "Paris"})
+
+    def test_qwen3_context_selects_matching_graphs_and_rope(self):
+        name = "Qwen3-4B"
+        with tempfile.TemporaryDirectory() as tmp, patch.object(rk1820_models, "TOOLS", Path(tmp)):
+            folder = Path(tmp) / name
+            fast = folder / "2k"
+            fast.mkdir(parents=True)
+            (folder / ".complete").touch()
+            tools = Path(tmp) / "apps"
+            tools.mkdir()
+            (tools / "chat-pair").write_bytes(b"x")
+            for base, window in ((folder, 32768), (fast, 2048)):
+                (base / "context.json").write_text(json.dumps(dict(
+                    model=name, native_context_tokens=32768, compiled_context_tokens=window,
+                    verified_context_tokens=window, verified_cards=[2])))
+                for suffix in ("_seg0.rknn", "_seg1.rknn", "_seg0.safetensors"):
+                    (base / (name + suffix)).write_bytes(b"x")
+            model = rk1820_models.Model(name, "chat", (2,), folder, "segments")
+            for ctx in (1024, 2048, 4096, 8192, 16384, 32768):
+                chosen = model.for_context(ctx)
+                base = fast if ctx <= 2048 else folder
+                args = rk1820_models.chat_command(chosen, ["a", "b"], ctx)
+                self.assertEqual(args[0], tools / ("chat-pair" if ctx <= 2048 else "chat-tail"))
+                for flag in ("--model", "--rope-tensor", "--weight", "--vocab", "--embed"):
+                    self.assertEqual(Path(args[args.index(flag) + 1]).parent,
+                                     base if flag in ("--model", "--rope-tensor") else folder)
+            with patch.object(rk1820_models.runtime, "environment", return_value={}):
+                args, env = rk1820_models.command(model, ["a", "b"], "Hi", None, folder)
+            self.assertEqual(args[0], tools / "chat-pair")
+            self.assertNotIn("RK1820_TAIL", env)
+            (fast / (name + "_seg0.safetensors")).unlink()
+            self.assertIs(model.for_context(2048), model)
+
+    def test_qwen3_upgrade_only_downloads_added_profile(self):
+        seed = Path(__file__).resolve().parents[1] / "portal/web/assets/online-models.json"
+        package = next(p for p in json.loads(seed.read_text())["packages"]
+                       if p["name"] == "Qwen3-4B" and p["platforms"] == ["RK1820"])
+        pin = package["pinned"]
+        sizes = {path: s[0] for path, s in pin["files"].items()}
+        self.assertEqual(set(package["required_files"]), set(sizes))
+        self.assertEqual(package["size"], sum(sizes.values()))
+        with tempfile.TemporaryDirectory() as tmp, patch.dict(os.environ, AI_CENTER_ROOT=tmp):
+            folder = Path(tmp) / "rk1820" / package["name"]
+            folder.mkdir(parents=True)
+            marker = folder / ".complete"
+            marker.write_text(pin["extension"]["from"])
+            delta = sum(s for path, s in sizes.items() if path.startswith("2k/"))
+            self.assertTrue(0 < delta < 40 * 1024**2)
+            self.assertEqual(Catalog._package_rows([], [package])[0]["size"], delta)
+            marker.write_text(pin["revision"])
+            self.assertEqual(Catalog._package_rows([], [package])[0]["size"], package["size"])
 
     def test_grounding_distinguishes_no_match_from_invalid_coordinates(self):
         result = '[{"bbox_2d":[306,45,666,775],"label":"coffee cup"}]'

@@ -19,8 +19,8 @@ The files stay outside Git. Live cameras keep their own frame rates.
 
 ```bash
 IMAGE=ghcr.io/mixtile-rockchip/mixtile-ai-kit
-VERSION=0.2.1
-BUILD=10
+VERSION=0.2.2
+BUILD=11
 RUNTIME="$IMAGE:runtime-0.2.1"
 python3 -B -m unittest discover -s tests
 docker buildx build --platform linux/arm64 --load --network=none \
@@ -39,10 +39,10 @@ Replace the placeholder below with its 64 lowercase hexadecimal digits.
 
 ```json
 {
-  "version": "0.2.1",
-  "build": 10,
+  "version": "0.2.2",
+  "build": 11,
   "digest": "sha256:<digest>",
-  "notes": "Download compatible RK1820 models directly in applications, chat and Quick Test."
+  "notes": "Use fast 2K or long 32K Qwen3-4B chat on two RK1820 cards."
 }
 ```
 

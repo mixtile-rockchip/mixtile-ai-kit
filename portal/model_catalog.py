@@ -31,6 +31,21 @@ def installed_release(name):
     return Path(os.getenv("AI_CENTER_ROOT", "/data/project")) / "rk1820" / name
 
 
+def release_extension(name, release):
+    """An additive release can reuse a specific, previously verified package."""
+    change = release.get("extension")
+    if not change or not re.fullmatch(r"[A-Za-z0-9_-]+", change["folder"]):
+        return None
+    root = installed_release(name)
+    if not root or root.is_symlink() or (root / change["folder"]).exists():
+        return None
+    try:
+        if (root / ".complete").read_text().strip() == change["from"]:
+            return change
+    except OSError:
+        pass
+
+
 def mounted_package(package):
     """Locate a complete RKNN3 directory on the read-only model volume."""
     folder = package["folder"]
@@ -502,6 +517,10 @@ class Catalog:
             release = package.get("pinned")
             if release:
                 package = {k:v for k,v in package.items() if k != "pinned"}
+                change = release_extension(package["name"], release)
+                if change:
+                    package["size"] = sum(spec[0] for path, spec in release["files"].items()
+                                          if path.startswith(change["folder"] + "/"))
                 sources = list(release_sources(package, release))
                 result.append(dict(package, entry=sources[0]["url"], sources=sources))
                 continue
