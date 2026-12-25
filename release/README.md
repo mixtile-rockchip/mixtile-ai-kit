@@ -1,7 +1,7 @@
 # Build and release Mixtile AI Kit
 
 The [Dockerfile](../Dockerfile) adds the web portal to the model-free ARM64
-runtime. Both images share the [Mixtile AI Kit package](https://github.com/orgs/mixtile-rockchip/packages/container/mixtile-ai-kit).
+runtime. Both images share the [Mixtile AI Kit package](https://github.com/orgs/mixtile-rockchip/packages/container/package/mixtile-ai-kit).
 
 ## Local build
 
