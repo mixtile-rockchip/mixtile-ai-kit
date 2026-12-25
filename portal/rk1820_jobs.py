@@ -115,15 +115,19 @@ CHAT_BYTES = 1024
 MAX_CHAT_BYTES = 16000
 
 
-def run_process(args, env, work, stop, timeout=210):
+def run_process(args, env, work, stop, timeout=210, *, line=None):
     if stop.is_set():
         raise Failed("Cancelled.")
     # Launchers may spawn an encoder and a decoder. Reap the group before
     # giving either card back to another request.
     with (work / "output.log").open("w+b") as log:
         proc = subprocess.Popen(args, env=env, cwd=work, start_new_session=True,
-                                stdin=subprocess.DEVNULL, stdout=log, stderr=subprocess.STDOUT)
+                                stdin=subprocess.PIPE if line else subprocess.DEVNULL,
+                                stdout=log, stderr=subprocess.STDOUT)
         try:
+            if line:
+                with proc.stdin:
+                    proc.stdin.write((" ".join(line.split()) + "\n").encode())
             end = time.monotonic() + timeout
             while proc.poll() is None:
                 if stop.wait(0.15):
@@ -160,7 +164,8 @@ def run(model, prompt="", cards="auto", devices=None, image="coffee.jpg", token=
                     models.examples().prepare_input(model.task, media, work)
                 args, env = models.command(model, job["devices"], prompt, image, work)
                 trace = inference_clock.enable(work, env)
-                output = run_process(args, env, work, job["stop"])
+                output = run_process(args, env, work, job["stop"],
+                                     line=models.cli_prompt(model, prompt) if model.packaged_chat else None)
                 timing = inference_clock.read(trace)
                 result = models.parse(model, prompt, output, work)
         except OSError as error:

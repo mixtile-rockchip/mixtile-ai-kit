@@ -498,7 +498,8 @@ def handle(handler, root, path, send):
         for info, folder in chat_models(root, "RK3588"):
             host_limits[info["key"]] = limits("host", info["key"], folder)
         cards = jobs.chat_models(images=True) if os.getenv("AI_CENTER_PCIE") == "rk1820" else {}
-        return send(200, dict(limits={runner: limits(runner) for runner in ("host", "cli", "segments")},
+        return send(200, dict(devices=jobs.POOL.snapshot() if os.getenv("AI_CENTER_PCIE") == "rk1820" else [],
+                              limits={runner: limits(runner) for runner in ("host", "cli", "segments")},
                               card_limits={k: limits(m.runner, k, m.folder, m.image_chat) for k, m in cards.items()},
                               placement_limits={k: {count: limits(m.runner, k, folder, m.image_chat)
                                                     for count, folder in m.placements}

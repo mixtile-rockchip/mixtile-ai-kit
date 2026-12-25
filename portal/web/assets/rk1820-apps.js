@@ -20,11 +20,19 @@ window.rk1820Apps = (() => {
     const key = JSON.stringify(items);
     if (select.dataset.options !== key) {
       const value = select.value;
-      select.replaceChildren(...items.map(([value, name, disabled]) => {
+      const list = document.createDocumentFragment();
+      let parent = list;
+      for (const [value, name, disabled, group] of items) {
+        if (group && parent.label !== group) {
+          parent = document.createElement("optgroup");
+          parent.label = group;
+          list.append(parent);
+        }
         const option = new Option(name, value);
         option.disabled = !!disabled;
-        return option;
-      }));
+        (group ? parent : list).append(option);
+      }
+      select.replaceChildren(list);
       if (items.some(item => item[0] === value)) select.value = value;
       select.dataset.options = key;
     }
@@ -124,6 +132,8 @@ window.rk1820Apps = (() => {
     });
     const [config, setConfig] = React.useState(null);
     const [hostModels, setHostModels] = React.useState(null);
+    const [targets, setTargets] = React.useState(null);
+    const pcie = document.documentElement.dataset.pcie === "RK1820";
     const [loaded, setLoaded] = React.useState(null);
     const [promptThread, setPromptThread] = React.useState(null);
     const [phase, setPhase] = React.useState("");
@@ -157,24 +167,41 @@ window.rk1820Apps = (() => {
       });
     };
     React.useEffect(() => {
-      const activate = () => {
+      let request;
+      const activate = async event => {
         if (host.classList.contains("hidden")) return;
         const params = query(), name = params.get("rk1820") || params.get("model");
         if (name) {
           update(name, params.get("placement") || "");
           window.history.replaceState(null, "", location.hash.split("?")[0]);
         }
-        fetch("/api/chat/session").then(r => r.json()).then(setConfig)
-          .catch(() => setProblem("Cannot read chat settings. Reopen this page to retry."));
-        if (document.documentElement.dataset.soc === "RK3588") {
-          fetch("/api/application-models?app=chat").then(r => r.json()).then(rows => {
-            if (Array.isArray(rows)) setHostModels(rows);
-          }).catch(() => setProblem("Cannot read RK3588 models. Reopen this page to retry."));
+        request?.abort();
+        request = new AbortController();
+        const {signal} = request;
+        const read = url => getData(url, {cache:"no-store", signal});
+        try {
+          const [settings, rows, caps] = await Promise.all([
+            read("/api/chat/session"),
+            document.documentElement.dataset.soc === "RK3588" ? read("/api/application-models?app=chat") : [],
+            pcie ? read("/api/examples/capabilities") : null
+          ]);
+          if (signal.aborted) return;
+          setConfig(settings);
+          setHostModels(rows);
+          setTargets(caps?.items.find(row => row.id === "chat")?.targets);
+          if (event?.type === "model-installed") { setPromptThread(null); refresh(); }
+        } catch {
+          if (!signal.aborted) setProblem(t("无法读取对话模型，请重试。", "Cannot read chat models. Reopen this page to retry."));
         }
       };
       activate();
       host.addEventListener("blade-chat-activate", activate);
-      return () => host.removeEventListener("blade-chat-activate", activate);
+      window.addEventListener("model-installed", activate);
+      return () => {
+        request?.abort();
+        host.removeEventListener("blade-chat-activate", activate);
+        window.removeEventListener("model-installed", activate);
+      };
     }, [host, thread]);
     React.useEffect(() => {
       if (!loaded) return;
@@ -199,14 +226,18 @@ window.rk1820Apps = (() => {
       };
     }, [loaded]);
 
-    const {devices = [], models = []} = service.rk1820 || {};
+    const devices = service.rk1820?.devices || config?.devices || [];
     const options = [];
     if (document.documentElement.dataset.soc === "RK3588") {
-      const items = (hostModels || []).map(m => ({key:m.id, name:m.name}));
-      options.push({id:"host", label:t("RK3588 · 主控", "RK3588 · Host"), runner:"host", items, blocked:!items.length, buses:[]});
+      const choices = targets?.rk3588.models || [];
+      const items = (hostModels || []).map(m => ({key:m.id, name:m.name,
+        package:choices.find(c => c.id === m.id || c.file === m.name)?.package}));
+      for (const m of choices.filter(m => m.downloads)) items.push({...m, key:m.id});
+      options.push({id:"host", label:t("RK3588 · 主控", "RK3588 · Host"), items, blocked:!items.length, buses:[]});
     }
     for (const count of [1, 2]) {
-      const items = models.filter(m => m.cards === count).map(m => ({...m, key:m.name}));
+      const items = targets?.rk1820.models.filter(m => m.cards.includes(count)).map(m => ({...m, key:m.id}))
+        || (service.rk1820?.models || []).filter(m => m.cards === count).map(m => ({...m, key:m.name}));
       if (!items.length) continue;
       for (const [id, text, blocked] of placements(devices, count).slice(1)) {
         const label = "RK1820 · " + text.split(" · ")[0];
@@ -215,15 +246,18 @@ window.rk1820Apps = (() => {
     }
     const choice = saved[thread] || {};
     const preferred = choice.model === "default" ? hostModels?.[0]?.id : choice.model || service.model;
-    const match = o => o.items.some(m => m.key === preferred);
+    const matches = m => m.key === preferred || (preferred && m.package === preferred);
+    const match = o => o.items.some(matches);
     const auto = o => o.buses.length === Number(choice.device) && match(o);
     const selected = loaded?.option || options.find(o => o.id === choice.device && match(o))
       || (choice.device && (options.find(o => auto(o) && !o.blocked) || options.find(auto)))
       || options.find(o => match(o) && !o.blocked) || options.find(match)
+      || options.find(o => !o.blocked && o.items.some(m => !m.downloads))
       || options.find(o => !o.blocked) || options[0];
-    const model = loaded || selected?.items.find(m => m.key === preferred) || selected?.items[0];
+    const model = loaded || selected?.items.find(matches) || selected?.items[0];
+    const sources = model?.downloads;
     const disabled = busy || !!phase;
-    const defaults = selected?.id === "host" ? config?.host_limits?.[model?.key] || config?.limits?.host
+    const defaults = sources ? null : selected?.id === "host" ? config?.host_limits?.[model?.key] || config?.limits?.host
       : config?.placement_limits?.[model?.key]?.[selected?.buses.length] || config?.card_limits?.[model?.key];
     const placementsForModel = config?.placement_limits?.[model?.key];
     const settingsKey = placementsForModel && Object.keys(placementsForModel).length > 1
@@ -235,6 +269,11 @@ window.rk1820Apps = (() => {
       update(items.find(m => m.key === model?.key)?.key || items[0]?.key, id);
     };
     const toggle = async () => {
+      if (sources) {
+        update(model.package, selected.id);
+        window.hubTransfers.open(sources[0], sources);
+        return;
+      }
       setPhase(loaded ? "unloading" : "loading");
       setProblem("");
       try {
@@ -259,12 +298,14 @@ window.rk1820Apps = (() => {
     }, items.map(([id, text, blocked]) => h("option", {key:id, value:id, disabled:blocked}, text)));
     const button = {loading:t("加载中…", "Loading…"), unloading:t("卸载中…", "Unloading…")}[phase] || (loaded ? t("卸载模型", "Unload model") : t("加载模型", "Load model"));
     const toggleButton = h("button", {type:"button", className:"rk-chat-toggle " + (loaded ? "secondary" : "primary"),
-      disabled:disabled || (!loaded && (!model || !limits || selected?.blocked)), onClick:toggle}, button);
+      disabled:disabled || (!loaded && !sources && (!model || !limits || selected?.blocked)), onClick:toggle},
+      sources ? t("下载模型", "Download model") : button);
     const promptLoad = !loaded && !disabled ? () => setPromptThread(thread) : null;
     const notice = !loaded && promptThread === thread && h("div", {className:"rk-chat-load-notice", role:"status"},
       !model ? (hostModels?.length === 0
         ? h("a", {href:"#examples/chat/download"}, t("请先下载对话模型。", "Download a chat model to send your message."))
         : t("正在检查可用模型…", "Checking available models…"))
+      : sources ? t("请先下载并加载所选模型。", "Download and load the selected model first.")
       : selected.blocked ? t("请在可用设备上加载模型。", "Select an available device to load the model.")
       : h(React.Fragment, null,
           h("span", null, phase === "loading" ? t("正在加载 ", "Loading ") + model.name + "…" :
@@ -272,10 +313,12 @@ window.rk1820Apps = (() => {
     const control = h("span", {className:"rk-chat-controls"},
       h("span", {className:"rk-chat-selectors"},
         select(t("运行设备", "Run on"), options.map(o => [o.id, o.label + (o.blocked && loaded?.option.id !== o.id ?
-          (o.items.length ? t(" · 忙碌", " · Busy") : hostModels ? t(" · 无模型", " · No models") : t(" · 检查中…", " · Checking…")) : ""), o.blocked]), selected?.id, changeDevice),
-        select(t("对话模型", "Chat model"), (selected?.items || []).map(m => [m.key, m.name + (m.vision ? t(" · 支持图片", " · Image") : "")]), model?.key,
+          (o.items.length ? t(" · 忙碌", " · Busy") : hostModels ? t(" · 无模型", " · No models") : t(" · 检查中…", " · Checking…")) : ""), o.blocked && !o.items.some(m => m.downloads)]), selected?.id, changeDevice),
+        select(t("对话模型", "Chat model"), (selected?.items || []).map(m => [m.key, m.name + (m.vision ? t(" · 支持图片", " · Image") : "") + (m.downloads ? t(" · 可下载", " · Download") : "")]), model?.key,
           id => update(id, selected.id)),
         preferences.picker, toggleButton, preferences.control),
+      sources && h("span", {className:"rk-chat-info"},
+        sources.map(s => s.source).join(" / ") + " · " + (sources[0].size / 1048576).toFixed(1) + " MiB"),
       limits && h("span", {className:"rk-chat-info"},
         t("输入 ≤ ", "Input ≤ ") + (limits.max_input_tokens || limits.input_bytes).toLocaleString("en-US") +
         (limits.max_input_tokens ? " tokens" : t(" 字节", " bytes")) + t(" · 上下文 ", " · Context ") +
@@ -436,8 +479,7 @@ window.rk1820Apps = (() => {
     if (task === "grounding") prompt.rows = 2;
     prompt.value = samples[task] || "";
     passage.parentElement.hidden = task !== "rerank";
-    for (const name of row.choices) model.add(new Option(name, name));
-    if (row.choices.includes(query().get("rk1820"))) model.value = query().get("rk1820");
+    addModelOptions(model, row, signal);
     let src, download, data, timer, busy = false, token;
     const clear = () => {
       if (download) URL.revokeObjectURL(download);
@@ -461,6 +503,7 @@ window.rk1820Apps = (() => {
       const devices = data.devices;
       const get = name => data.models.find(m => m.model === name);
       for (const option of model.options) {
+        if (option.parentElement !== model) continue;
         const counts = get(option.value)?.cards || [];
         option.disabled = !counts.some(n => n <= devices.length);
       }
@@ -608,8 +651,9 @@ window.rk1820Apps = (() => {
     const device = params.get("device");
     if (path.split("/")[1] !== item.id) return "rk1820";
     if (Object.hasOwn(item.targets, device)) return device;
-    if (path.split("/")[2]) return "rk3588";
-    return params.has("model") ? "rk3588" : "rk1820";
+    if (params.has("rk1820")) return "rk1820";
+    if (path.split("/")[2] || params.has("model")) return "rk3588";
+    return item.targets.rk1820.mode === "download" ? "rk3588" : "rk1820";
   }
   function availability(row) {
     if (row.mode === "download" || row.missing) return t("需下载", "Download required");
@@ -618,14 +662,32 @@ window.rk1820Apps = (() => {
   function summary(item) {
     return Object.entries(item.targets).map(([key, row]) => key.toUpperCase() + " " + availability(row)).join("  ·  ");
   }
+  function addModelOptions(select, row, signal) {
+    for (const name of row.choices) select.add(new Option(name, name));
+    const requested = query().get("rk1820");
+    if (row.choices.includes(requested)) select.value = requested;
+    const online = row.models?.filter(m => m.downloads) || [];
+    if (!online.length) return;
+    const group = document.createElement("optgroup");
+    localize(signal, () => { group.label = t("可下载", "Available to download"); });
+    for (const item of online) group.append(new Option(item.name, item.id));
+    select.append(group);
+    let active = select.value;
+    select.addEventListener("change", event => {
+      const item = online.find(m => m.id === select.value);
+      if (!item) { active = select.value; return; }
+      select.value = active;
+      event.stopImmediatePropagation();
+      window.appChoices.download(item, row);
+    }, {signal});
+  }
   function videoPicker(row, host, signal) {
     const model = document.createElement("select"), placement = document.createElement("select");
     host.className = "rk-video-controls";
     host.append(model, placement);
     model.name = "model";
     placement.name = "placement";
-    for (const name of row.choices) model.add(new Option(name, name));
-    if (row.choices.includes(query().get("rk1820"))) model.value = query().get("rk1820");
+    addModelOptions(model, row, signal);
     let devices = [], timer, running = false, assigned = [];
     const update = () => {
       model.setAttribute("aria-label", t("模型", "Model"));

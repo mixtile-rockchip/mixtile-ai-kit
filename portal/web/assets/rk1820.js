@@ -25,32 +25,71 @@
     embedding: "A short passage about coffee.", asr: "asr_en.wav", ocr: "ocr-sample.png"};
   let data, fetching, active = 0, previousInput = "", previousModel = "";
   const {free, options, configurePlacement, newRun, cardApi, cardResult, cardName, stateLabel, freeLabel} = window.rk1820Apps;
-  const selected = () => data?.models.find(m => m.model === model.value);
+  let downloads = [], catalogKey = "", catalogRequest;
+  const selected = () => data?.models.find(m => m.model === model.value) ||
+    downloads.find(m => m.id === model.value);
+  async function catalog() {
+    if (!panel.open || !data) return;
+    const key = JSON.stringify([data.devices.length, data.models.map(m => m.model)]);
+    if (catalogRequest || catalogKey === key) return;
+    catalogRequest = getData("/api/examples/capabilities", {cache:"no-store"});
+    try {
+      const {items} = await catalogRequest;
+      const packages = new Map();
+      for (const app of items) {
+        const row = app.targets?.rk1820 || app;
+        if (!row.task) continue;
+        for (const m of row.models || []) {
+          if (m.downloads) packages.set(m.package, m);
+        }
+      }
+      downloads = [...packages.values()].sort((a, b) => a.name.localeCompare(b.name));
+      catalogKey = key;
+      render(data);
+    } catch {
+      if (!data.models.length) hint.textContent = t("无法获取可下载模型，正在重试…", "Cannot load available models. Retrying…");
+    } finally {
+      catalogRequest = null;
+    }
+  }
   function element(tag, text) {
     const el = document.createElement(tag);
     el.textContent = text;
     return el;
   }
-  function configure() {
+  function configure(keepPlacement = false) {
     const m = selected();
+    const link = find("#rk-open");
+    link.hidden = !m || !!m.downloads;
+    run.textContent = m?.downloads ? t("下载模型", "Download model") : t("运行模型", "Run model");
     if (!m) {
       previousModel = "";
       placement.replaceChildren();
       delete placement.dataset.options;
+      image.parentElement.hidden = prompt.parentElement.hidden = true;
       run.disabled = true;
-      hint.textContent = t("未找到可用的 RKNN3 模型。", "No supported RKNN3 packages found on the model volume.");
+      hint.textContent = !catalogKey ? t("正在加载模型…", "Loading models…") :
+        t("未找到可用的 RKNN3 模型。", "No supported RKNN3 packages found.");
       return;
     }
     const cards = data.devices;
     const available = cards.filter(free).length;
-    const changed = previousModel !== m.model;
-    const choice = configurePlacement(placement, cards, m.cards, changed);
+    const changed = previousModel !== model.value;
+    const choice = configurePlacement(placement, cards, m.cards, changed && !keepPlacement);
+    if (m.downloads) {
+      image.parentElement.hidden = prompt.parentElement.hidden = true;
+      prompt.required = false;
+      previousModel = model.value;
+      run.disabled = false;
+      hint.textContent = m.downloads.map(s => s.source).join(" / ") + " · " +
+        (m.downloads[0].size / 1048576).toFixed(1) + " MiB";
+      return;
+    }
     const photoOnly = ["classify", "detect", "pose", "segment"].includes(m.task);
     image.parentElement.hidden = m.task !== "vision" && !photoOnly;
     if (changed && photoOnly) image.value = m.task === "classify" ? "chelsea.jpg" : "bus.jpg";
     prompt.parentElement.hidden = photoOnly;
     prompt.required = !photoOnly;
-    const link = find("#rk-open");
     link.href = application(m, placement.value);
     link.textContent = m.task === "chat" || m.image_chat ? t("打开对话", "Open chat") : t("打开示例", "Open example");
     const fixed = ["asr", "ocr"].includes(m.task);
@@ -119,11 +158,18 @@
       }));
       slots.dataset.key = key;
     }
-    options(model, models.map(m => [m.model, m.model + " · " + t(m.cards.join(" 或 ") + " 张卡",
-      m.cards.join(" or ") + (m.cards.at(-1) === 1 ? " card" : " cards")), Math.min(...m.cards) > devices.length]));
+    const ready = new Map(models.map(m => [m.catalog_folder.split("/").pop(), m]));
+    const current = downloads.find(m => m.id === model.value);
+    const installed = current && ready.get(current.package);
+    const choices = [...models, ...downloads.filter(m => !ready.has(m.package))];
+    options(model, choices.map(m => [m.model || m.id, (m.model || m.name) + " · " + t(m.cards.join(" 或 ") + " 张卡",
+      m.cards.join(" or ") + (m.cards.at(-1) === 1 ? " card" : " cards")), Math.min(...m.cards) > devices.length,
+      m.downloads ? t("可下载", "Available to download") : t("已安装", "Installed")]));
+    if (installed) model.value = installed.model;
     options(image, images.map(s => [s, s]));
-    configure();
+    configure(!!installed);
     document.querySelectorAll("[data-rk-folder]").forEach(window.bindRK1820);
+    catalog();
   }
   function refresh() {
     if (!fetching) fetching = cardApi().then(render).catch(() => {
@@ -132,10 +178,19 @@
     }).finally(() => { fetching = null; });
     return fetching;
   }
-  model.onchange = placement.onchange = configure;
+  model.onchange = placement.onchange = () => configure();
+  panel.addEventListener("toggle", () => {
+    if (panel.open) {
+      catalogKey = "";
+      refresh();
+    }
+  });
+  window.addEventListener("model-installed", () => { if (panel.open) refresh(); });
   find("form").onsubmit = async event => {
     event.preventDefault();
     if (run.disabled || !selected()) return;
+    const files = selected().downloads;
+    if (files) return window.hubTransfers.open(files[0], files);
     const text = selected().task === "rerank" ? prompt.value.replace("|", "\n") : prompt.value;
     const body = newRun(model.value, text, placement.value);
     body.image = image.value;

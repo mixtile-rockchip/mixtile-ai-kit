@@ -10,7 +10,7 @@ from app_choices import VISION, application_card, options_for_apps
 
 TARGET = os.environ.get("AI_CENTER_DETECTED_SOC", "")
 APP_TASKS = {app: spec[0] for app, spec in VISION.items()}
-APP_TASKS.update({task: task for task in ("video", "grounding", "pose", "ocr", "asr", "translate", "embedding", "rerank")})
+APP_TASKS.update({task: task for task in ("chat", "video", "grounding", "pose", "ocr", "asr", "translate", "embedding", "rerank")})
 
 
 def resolve(rows, records, catalog, chip, project=None):
@@ -27,14 +27,6 @@ def resolve(rows, records, catalog, chip, project=None):
     for item in [*rows, extra]:
         if item["id"] in choices:
             cards.append(application_card(item, choices[item["id"]], chip))
-    if has_rk1820() and not bindings.get("chat", (None, None))[1]:
-        from rk1820_jobs import default_chat
-        model = default_chat()
-        if model:
-            cards = [row for row in cards if row["id"] != "chat"]
-            cards.extend(dict(row, model=model + " · RK1820", state="installed")
-                         for row in rows if row["id"] == "chat")
-            bindings.pop("chat", None)
     return cards, bindings
 
 
@@ -47,7 +39,9 @@ def group_applications(host, accelerators):
         if other is None:
             result.append(row)
             continue
-        result.append(dict(row, model="RK3588 · RK1820", state="installed", mode="devices",
+        ready = any(r.get("state") == "installed" for r in (row, other))
+        result.append(dict(row, model="RK3588 · RK1820", state="installed" if ready else "installable",
+                           mode="native" if row["id"] == "chat" else "devices",
                            targets={"rk3588": row, "rk1820": other}))
     return result + list(extras.values())
 
@@ -57,26 +51,25 @@ def capabilities(project, web):
     from model_packages import applications
     chip = TARGET.upper()
     rows = json.loads((web / "assets/demos/catalog.json").read_bytes())
-    cards, bindings = resolve(rows, entries(project), Catalog(project).grouped(), chip, project)
+    packages = Catalog(project).grouped()
+    cards, bindings = resolve(rows, entries(project), packages, chip, project)
     if chip == "RK3588" and not bindings.get("chat", (None, None))[1]:
         import application_models
         choices = application_models.choices(project, "chat")
         if choices:
             item = next(iter(choices.values()))
-            cards = [c for c in cards if c["id"] != "chat"]
-            cards.extend(dict(row, model=item.name, state="installed") for row in rows if row["id"] == "chat")
+            for card in cards:
+                if card["id"] == "chat":
+                    card.update(model=item.name, state="installed", mode="native")
             bindings["chat"] = (None, {"main": {"sha256": item.key}})
     if has_rk1820() and os.getenv("AI_CENTER_UI_ONLY") != "1":
+        from rk1820 import slots
         from rk1820_examples import catalog
-        chat = [c for c in cards if c["id"] == "chat"]
-        if chat and chip == "RK3588" and bindings.get("chat", (None, None))[1]:
-            from rk1820_jobs import default_chat
-            if default_chat():
-                chat[0]["model"] = "RK3588 · RK1820"
-        host = [dict(c, model=chip + " · " + c["model"]) for c in cards if c["id"] != "chat"]
         from rk1820_models import installed
-        from rk1820_vision import extend_catalog
-        cards = chat + group_applications(host, extend_catalog(host, catalog(), installed()))
+        count = len(slots())
+        if count:
+            host = [dict(c, model=chip + " · " + c["model"]) for c in cards]
+            cards = group_applications(host, catalog(host, packages, installed(), count))
     if project and os.getenv("AI_CENTER_UI_ONLY") != "1":
         cards.extend(applications(project))
     return dict(items=cards, packages={}, worker_cancel=False, ui_only=os.getenv("AI_CENTER_UI_ONLY")=="1"), bindings
@@ -98,8 +91,8 @@ def render_page(web, caps):
         if pcie:
             page = page.replace("</body>", '<script defer src="/assets/rk1820-runtime.js?v=2"></script>'
                                 '<script defer src="/assets/rk1820.js?v=8"></script></body>')
-    scripts = "workspace|model-lab|hub-downloads|rk1820(?:-apps|-runtime)?|demos/examples|chat-settings|platform|locale|developer-releases|settings|docs-center|sdk-panel|monitor|access|quick-jump"
-    page = re.sub(rf"(/assets/(?:{scripts})\.(?:js|css))\?v=[\w.-]+", r"\1?v=0.2.0", page)
+    scripts = "app-choices|workspace|model-lab|hub-downloads|rk1820(?:-apps|-runtime)?|demos/examples|chat-settings|platform|locale|developer-releases|settings|docs-center|sdk-panel|monitor|access|quick-jump"
+    page = re.sub(rf"(/assets/(?:{scripts})\.(?:js|css))\?v=[\w.-]+", r"\1?v=devices-2", page)
     active = {c["category"] for c in caps["items"]}
     for category in {"Vision", "Language", "Audio"} - active:
         attr = f'data-category="{category}"'

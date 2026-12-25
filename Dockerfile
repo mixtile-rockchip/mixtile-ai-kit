@@ -1,9 +1,9 @@
-ARG RUNTIME=ghcr.io/mixtile-rockchip/mixtile-ai-kit:runtime-0.2.0
+ARG RUNTIME=ghcr.io/mixtile-rockchip/mixtile-ai-kit:runtime-0.2.1
 FROM ${RUNTIME}
 # Require the four full-rate clips instead of inheriting the old runtime samples.
 COPY samples/shibuya-00.mp4 samples/shibuya-01.mp4 samples/shibuya-02.mp4 samples/shibuya-03.mp4 /opt/rk3588/videos/
-ARG VERSION=0.2.0
-ARG BUILD=9
+ARG VERSION=0.2.1
+ARG BUILD=10
 ARG REVISION=local
 LABEL org.opencontainers.image.title="Mixtile AI Kit" \
       org.opencontainers.image.source="https://github.com/mixtile-rockchip/mixtile-ai-kit" \

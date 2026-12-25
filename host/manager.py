@@ -59,12 +59,17 @@ def configuration(args):
             raise ValueError("Install from the checkout first.")
         cfg = dict(uid=int(os.getenv("SUDO_UID", "0")) or 65534,
                    gid=int(os.getenv("SUDO_GID", "0")) or 65534, port=args.port or 8088)
+        if args.data_root:
+            cfg["data_root"] = str(args.data_root)
+    if args.data_root and str(args.data_root) != cfg.get("data_root"):
+        raise ValueError("The data drive can only be selected on first install.")
     if args.port and args.port != cfg["port"]:
         raise ValueError("Change the port in the portal settings.")
-    return {name: cfg[name] for name in ("uid", "gid", "port")}
+    return {name: cfg[name] for name in ("uid", "gid", "port", "data_root") if name in cfg}
 
 
 def setup(cfg):
+    data = installer.data_directory(ROOT, cfg)
     (APP / "host").mkdir(parents=True, exist_ok=True)
     for name in ("install.sh", "host/manager.py", "host/installer.py"):
         atomic(APP / name, (SOURCE / name).read_bytes(), 0o755 if name.endswith(".sh") else 0o644)
@@ -73,12 +78,11 @@ def setup(cfg):
         unit = (SOURCE / "host" / name).read_bytes()
         atomic(APP / "host" / name, unit, 0o644)
         atomic(Path("/etc/systemd/system") / name, unit, 0o644)
-    for name in ("inbox", "data"):
-        directory = ROOT / name
+    for directory in (ROOT / "inbox", data):
         if directory.is_symlink():
             raise ValueError("Unsafe host directory")
         directory.mkdir(mode=0o700, exist_ok=True)
-        os.chown(directory, cfg["uid"], cfg["gid"])
+        os.chown(directory, cfg["uid"], cfg["gid"], follow_symlinks=False)
     atomic(ROOT / "host.json", json.dumps(cfg).encode())
     subprocess.run(["systemctl", "daemon-reload"], check=True)
     subprocess.run(["systemctl", "enable", "--now", "mixtile-ai-update.path"], check=True)
@@ -117,8 +121,9 @@ def main():
     parser.add_argument("--request", action="store_true", help=argparse.SUPPRESS)
     parser.add_argument("--check", action="store_true", help="Check the release without replacing the container")
     parser.add_argument("--port", type=int, help="Initial portal port (default 8088)")
+    parser.add_argument("--data-root", type=Path, help="Store data under <mount>/mixtile-ai on first install")
     args = parser.parse_args()
-    if args.request and (args.check or args.port):
+    if args.request and (args.check or args.port or args.data_root):
         parser.error("A systemd request cannot override host configuration.")
     if args.port is not None and not 1 <= args.port <= 65535:
         parser.error("Invalid port")

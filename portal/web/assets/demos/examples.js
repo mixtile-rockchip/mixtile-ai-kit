@@ -32,11 +32,11 @@
     if (row.targets && row.id === "translate") return t("短句翻译", "Short text translation");
     if (row.mode === "package") return row.title;
     if (row.id === "oriented-detection") return t("旋转目标检测", row.title);
-    if (row.mode === "rk1820") return window.rk1820Apps.describe(row).title;
+    if (row.task && window.rk1820Apps) return window.rk1820Apps.describe(row).title;
     return t(row.zhTitle || row.title, row.title);
   };
   const descriptionFor = row => row.mode === "package" ? t("上传音频或运行样例，试听和下载分离后的音轨。", row.description) :
-    row.mode === "rk1820" ? window.rk1820Apps.describe(row).description :
+    row.task && window.rk1820Apps ? window.rk1820Apps.describe(row).description :
     row.id === "oriented-detection" ? t("检测图片中的目标并绘制旋转框。", row.description) :
     row.targets && row.id === "translate" ? t("RK3588 支持中英互译，RK1820 可选择多种目标语言。", "Translate between English and Chinese on RK3588 or choose more languages on RK1820.") :
     t(descriptions[row.id] || row.description, row.id === "chat"
@@ -1626,6 +1626,10 @@
       capabilities = next;
       catalog = capabilities.items;
       const item = catalog.find(example => example.id === id || example.targets?.rk1820.id === id);
+      if (item?.id === "chat" && item.targets) {
+        if (path.endsWith("/download")) location.replace("#examples/chat");
+        return;
+      }
       const target = item?.targets && window.rk1820Apps.targetFor(item, path, hash);
       const row = window.appChoices.current(target ? item.targets[target] : item);
       const selector = target && window.rk1820Apps.selector(item, target, signal);

@@ -99,7 +99,14 @@ class Model:
                 and os.access(TOOLS / "apps/chat-vl", os.X_OK))
 
     @property
+    def packaged_chat(self):
+        return (self.runner == "segments" and self.task == "chat"
+                and (self.weights / ".complete").is_file())
+
+    @property
     def tail_runner(self):
+        if self.packaged_chat:
+            return TOOLS / "apps/chat-tail" if self.name == "Qwen3-4B" else None
         if self.runner == "segments" and self.task == "chat":
             runner = self.folder / "chat-tail"
             if os.access(runner, os.X_OK):
@@ -112,7 +119,7 @@ class Model:
             if context > limit:
                 raise ValueError("No single-card export supports the selected context.")
             return replace(self, folder=folder, runner="segments", args=())
-        if self.tail_runner:
+        if self.tail_runner and not self.packaged_chat:
             for limit, folder, _ in segment_packages(self.name):
                 if not (folder / "chat-tail").exists() and limit >= context:
                     return replace(self, folder=folder)
@@ -179,7 +186,7 @@ def segment_profile(name, folder):
         native, compiled, verified = (data[k + "_context_tokens"] for k in ("native", "compiled", "verified"))
         cards = data.get("verified_cards", [2])
         package = folder.parent if folder.name == "single-card" else folder
-        published = (name.startswith("Qwen3-VL-") and package.name == name.removesuffix("-Instruct")
+        published = (name in SEGMENTS and package.name == name.removesuffix("-Instruct")
                      and (package / ".complete").is_file())
         if (isinstance(cards, list) and cards and all(type(n) is int and n in (1, 2) for n in cards)
                 and data["model"] == name and (published or folder.name == prefix + str(compiled))
@@ -192,12 +199,17 @@ def segment_profile(name, folder):
 
 
 def segment_packages(name):
-    if name.startswith("Qwen3-VL-"):
-        root = downloaded(MODELS / "lenovo/v1.2.0/vlm" / name.removesuffix("-Instruct"))
+    vision = name.startswith("Qwen3-VL-")
+    if vision or SEGMENTS.get(name, (None,))[0] == "chat":
+        family = "vlm" if vision else "llm"
+        root = downloaded(MODELS / "lenovo/v1.2.0" / family / name.removesuffix("-Instruct"))
         if (root / ".complete").is_file():
             # The two exports have different graphs but share the large weights.
             shared = [root / (name + s) for s in ("_seg0.weight", "_seg1.weight", ".tokenizer.gguf", ".embed.bin")]
-            if present([TOOLS / "bin/vision-pair", *shared]):
+            if not vision:
+                shared.append(root / (name + "_seg0.safetensors"))
+            runner = "bin/vision-pair" if vision else "apps/chat-tail" if name == "Qwen3-4B" else "apps/chat-pair"
+            if present([TOOLS / runner, *shared]):
                 for folder in (root, root / "single-card"):
                     limit, cards = segment_profile(name, folder)
                     if limit and present(folder / (name + s) for s in ("_seg0.rknn", "_seg1.rknn")):
@@ -347,6 +359,13 @@ def command(model, devices, prompt, image, work):
             args.extend((photo, prompt))
         return args, env
     model = model.for_cards(len(devices))
+    if model.packaged_chat:
+        # Published weights use the same resident binary as Chat. The original
+        # conversion scripts are not part of a downloaded model package.
+        context = min(2048, chat_context(model.runner, model.name, model.folder))
+        if model.tail_runner:
+            env["RK1820_TAIL"] = "1"
+        return chat_command(model, devices, context, min(1024, context // 2)), env
     if model.name == "Qwen3-4B":
         env["MAX_NEW_TOKENS"] = "1023"
         return ["/bin/sh", model.folder / "run.sh", "User: " + prompt], env
@@ -403,6 +422,9 @@ def parse(model, prompt, output, work):
         if marker not in text or "fail! ret=" in text:
             raise ValueError("The RKNN3 sample did not complete.")
         answer = text.rpartition(marker)[2].partition("--------------------Finished")[0]
+    elif model.packaged_chat:
+        tokens = re.findall(r"\x1eTOKEN([a-f0-9]+)\n", text)
+        answer = bytes.fromhex("".join(tokens)).decode("utf-8", "replace")
     elif model.name == "Qwen3-4B":
         answer = text.partition("=== Prefill Pipeline ===")[2].partition("Performance Statistics:")[0]
         answer = answer.replace("\n=== Decode Loop ===\n", "")

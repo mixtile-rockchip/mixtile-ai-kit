@@ -20,15 +20,21 @@ cd mixtile-ai-kit
 
 `install-docker.sh` starts Docker and reuses an existing installation.
 On a new board it runs [Docker's official install script](https://get.docker.com/).
+To store models and user data on a drive mounted at `/data`, use
+`./install.sh --data-root /data` on first install. Updates reuse
+`/data/mixtile-ai`. The default directory is `/var/lib/mixtile-ai/data`.
 
 Open `http://<board-ip>:8088/`. In **Model Hub**, search for
 `resnet50-v2-7`, select **Download to device**, then **Run example**.
 The sample photo should return **Egyptian cat**.
 
-On an RK3588 host with provisioned RK1820 cards, select the host or an
-accelerator in multi-stream detection, open-vocabulary detection and pose
-estimation. This preview requires a matching PCIe driver, firmware and
-container access to the card devices. Download compatible models first.
+On an RK3588 host with RK1820 cards, choose a device and a compatible
+model in the application or chat. **Device Monitor → RK1820 quick test** lists
+installed and downloadable models. Select **Download model**, then
+**Run model**. The image includes the inference programs. Downloads
+contain weights, graphs and related data such as labels and tokenizers.
+The board needs matching firmware and a PCIe driver.
+Grant the `video` group read/write access to `/dev/pcie-rkep-*` on the host.
 
 ## 2. Use the native SDK
 
@@ -52,6 +58,6 @@ and repeat the last command.
 ## 3. Update and restart
 
 Use **Settings → System Update** or rerun `./install.sh`. The host systemd
-service replaces the container, preserves `/var/lib/mixtile-ai/data` and
+service replaces the container, preserves your data directory and
 restores the previous container if the new one fails its health check.
 After a reboot, run `sudo docker start mixtile-ai`.

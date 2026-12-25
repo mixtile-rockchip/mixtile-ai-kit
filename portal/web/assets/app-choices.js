@@ -7,7 +7,7 @@ window.appChoices = (() => {
     location.hash = "#examples/" + row.id + "?" + params;
   };
   function current(row) {
-    if (!row?.models || row.mode === "download" || row.id === "chat") return row;
+    if (!row?.models || row.mode === "download" || row.mode === "rk1820" || row.id === "chat") return row;
     const key = new URLSearchParams(location.hash.split("?")[1]).get("model");
     if (!key) return row;
     const choice = row.models.find(m => m.id === key && !m.downloads);
@@ -15,8 +15,8 @@ window.appChoices = (() => {
     return {...row, selected:key, model:choice.name, lab:choice.lab, mode:choice.lab ? "model-lab" : undefined};
   }
   let pending;
-  function download(model) {
-    pending = {model, hash:location.hash};
+  function download(model, row) {
+    pending = {model, card:!!row.task, hash:location.hash};
     window.hubTransfers.open(model.downloads[0], model.downloads);
   }
   window.addEventListener("hashchange", () => { pending = null; });
@@ -29,15 +29,19 @@ window.appChoices = (() => {
     try {
       const response = await fetch("/api/examples/capabilities", {cache:"no-store"});
       const caps = await response.json();
-      const app = caps.items.find(row => row.id === path[1]);
-      const row = app?.targets?.rk3588 || app;
+      const app = caps.items.find(row => row.id === path[1] || row.targets?.rk1820.id === path[1]);
+      const device = request.card ? "rk1820" : "rk3588";
+      const row = app?.targets?.[device] || app;
       const installed = row?.models?.find(m => !m.downloads && m.package === request.model.package);
       if (!installed && row?.id !== "chat") return;
       const activate = () => {
         if (pending !== request || request.hash !== location.hash) return;
-        if (app.targets) params.set("device", "rk3588");
-        if (installed) params.set("model", installed.id);
-        location.hash = "#examples/" + row.id + (params.size ? "?" + params : "");
+        pending = null;
+        if (app.targets) params.set("device", device);
+        params.delete(request.card ? "model" : "rk1820");
+        if (installed) params.set(request.card ? "rk1820" : "model", installed.id);
+        const view = path[2] === "photo" ? "/photo" : "";
+        location.hash = "#examples/" + app.id + view + (params.size ? "?" + params : "");
       };
       const dialog = document.querySelector("dialog[open]:not(.sdk-lab)");
       if (dialog) dialog.addEventListener("close", activate, {once:true});
@@ -78,7 +82,7 @@ window.appChoices = (() => {
       if (next.downloads && ready.length) {
         select.value = active;
         event.stopImmediatePropagation();
-        download(next);
+        download(next, row);
         return;
       }
       const previous = row.models.find(m => m.id === active);
@@ -128,12 +132,12 @@ window.appChoices = (() => {
     }
     picker(row, label, signal, update);
     update(row.models.find(m => m.id === row.selected));
-    button.onclick = () => selected.downloads ? download(selected) : selectModel(row, selected);
+    button.onclick = () => selected.downloads ? download(selected, row) : selectModel(row, selected);
     controls.append(label, size, button);
     head.append(heading);
     if (row.missing) details.textContent = t("所选模型不可用，请重新选择。", "The selected model is unavailable. Choose another model.");
     panel.append(controls);
     host.replaceChildren(back, head, details, panel);
   }
-  return {current, picker, setup};
+  return {current, picker, setup, download};
 })();

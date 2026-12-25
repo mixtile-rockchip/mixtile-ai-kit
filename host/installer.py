@@ -62,6 +62,27 @@ def check_previous(container, previous, data):
         raise RuntimeError("Unexpected container or data mount. Leaving it untouched.")
 
 
+def data_directory(root, config):
+    if not config.get("data_root"):
+        return root / "data"
+    mount = Path(config["data_root"])
+    if (not mount.is_absolute() or mount == Path("/") or mount.resolve() != mount
+            or "," in str(mount) or not mount.is_mount()):
+        raise RuntimeError("The selected data drive must be mounted at its original path.")
+    return mount / NAME
+
+
+def card_options():
+    if not any(Path("/dev").glob("pcie-rkep-*")):
+        return []
+    # rknn-smi returns empty output if it cannot open its private log.
+    args = ["--tmpfs", "/var/log:rw,nosuid,nodev,noexec,mode=1777"]
+    runtimes = json.loads(docker("info", "--format", "{{json .Runtimes}}"))
+    if "rk1820" in runtimes:
+        args.append("--runtime=rk1820")
+    return args
+
+
 def command(root, config, port):
     # Read the debugfs counter before dropping to the original user's UID.
     args = ["run", "-d", "--name", NAME, "--label", OWNER + "=" + NAME,
@@ -74,8 +95,10 @@ def command(root, config, port):
             args.extend(["--group-add", str(grp.getgrnam(group).gr_gid)])
         except KeyError:
             pass
-    for host, dest in (("data", "/data"), ("inbox", "/run/sdk-requests"), ("public", "/run/sdk-status")):
-        args.extend(["--mount", f"type=bind,src={root/host},dst={dest}" + (",readonly" if host == "public" else "")])
+    args.extend(card_options())
+    for host, dest in ((data_directory(root, config), "/data"), (root / "inbox", "/run/sdk-requests"),
+                       (root / "public", "/run/sdk-status")):
+        args.extend(["--mount", f"type=bind,src={host},dst={dest}" + (",readonly" if dest == "/run/sdk-status" else "")])
     for key, value in dict(AI_CENTER_PORT=port, AI_CENTER_HOST="0.0.0.0", AI_CENTER_INSTANCE=NAME,
                            AI_CENTER_LIFECYCLE=1, AI_CENTER_OFFLINE=1, AI_CENTER_MODEL_NETWORK="manual").items():
         args.extend(["-e", f"{key}={value}"])
@@ -95,7 +118,7 @@ def deploy(root, config, previous, target, report):
     board = Path("/proc/device-tree/compatible").read_bytes().split(b"\0")
     if not {b"rockchip,rk3568", b"rockchip,rk3588"}.intersection(board):
         raise RuntimeError("This release requires RK3568 or RK3588.")
-    data = root / "data"
+    data = data_directory(root, config)
     if data.is_symlink() or not data.is_dir() or (previous and not (data / "project").is_dir()):
         raise RuntimeError("Missing persistent data directory.")
     network = data / "access/network"
@@ -114,6 +137,7 @@ def deploy(root, config, previous, target, report):
             return port
     else:
         with socket.socket() as sock:
+            sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
             sock.bind(("0.0.0.0", port))
     original = data.stat()
     report("downloading")

@@ -5,6 +5,7 @@ from pathlib import Path
 from io import BytesIO
 import sys
 import tempfile
+from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 
@@ -70,6 +71,34 @@ class ReleaseTests(unittest.TestCase):
         self.assertIn("AI_CENTER_HOST=0.0.0.0", args)
         self.assertIn("--network=host", args)
         self.assertNotRegex(" ".join(args), "docker.sock|--memory|--cpus|--pids-limit")
+
+    def test_external_data_drive_survives_updates_and_cannot_fall_back(self):
+        args = SimpleNamespace(request=False, data_root=self.tmp, port=None)
+        with patch.object(manager, "ROOT", self.tmp):
+            cfg = manager.configuration(args)
+            (self.tmp / "host.json").write_text(json.dumps(cfg))
+            args.request, args.data_root = True, None
+            self.assertEqual(manager.configuration(args), cfg)
+            args.data_root = Path("/elsewhere")
+            with self.assertRaises(ValueError):
+                manager.configuration(args)
+        with patch.object(Path, "is_mount", return_value=True):
+            self.assertIn(f"type=bind,src={self.tmp}/mixtile-ai,dst=/data", installer.command(self.tmp, cfg, 8088))
+        with self.assertRaises(RuntimeError):
+            installer.data_directory(self.tmp, cfg)
+        self.assertEqual(installer.data_directory(self.tmp, {}), self.tmp / "data")
+
+    def test_rk1820_runtime_is_optional_and_smi_can_log(self):
+        with patch.object(Path, "glob", return_value=[]), patch.object(installer, "docker") as docker:
+            self.assertEqual(installer.card_options(), [])
+            docker.assert_not_called()
+        with patch.object(Path, "glob", return_value=[Path("/dev/pcie-rkep-test")]), \
+                patch.object(installer, "docker", return_value='{"runc":{}}') as docker:
+            options = installer.card_options()
+            self.assertTrue(any(arg.startswith("/var/log:rw,") for arg in options))
+            self.assertNotIn("--runtime=rk1820", options)
+            docker.return_value = '{"rk1820":{}}'
+            self.assertIn("--runtime=rk1820", installer.card_options())
 
     def test_web_update_on_both_chips(self):
         html = '<html lang="en"><script defer src="/assets/system-update.js?v=1"></script></html>'

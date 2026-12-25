@@ -10,24 +10,6 @@ MODELS = {
 }
 
 
-def extend_catalog(rows, apps, installed):
-    """Add only the video and localization routes that have compatible weights."""
-    host = {row["id"]: row for row in rows}
-    for task in ("video", "grounding"):
-        choices = [name for name in MODELS[task] if name in installed]
-        if not choices or task not in host:
-            continue
-        row = host[task]
-        apps.append(dict(id="rk1820-" + task, task=task, category="Vision", title=row["title"],
-                         description=row["description"], action=row["action"], mode="rk1820",
-                         state="installed", choices=choices, model="RK1820 · " + choices[0],
-                         sample=row.get("sample"), rtsp=row.get("rtsp")))
-    for app in apps:
-        if app["task"] == "pose" and any(m in MODELS["pose"] for m in app["choices"]):
-            app["rtsp"] = "One RTSP video input"
-    return apps
-
-
 def select_video(kind, data, sources):
     import rk1820_models
     name = data.get("model")
