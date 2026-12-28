@@ -261,11 +261,11 @@ def handle(handler, path, send):
         sample = models.TOOLS / "multicard/asr_en.wav"
         if sample.is_file():
             return send(200, sample.read_bytes(), "audio/wav")
-    if handler.command != "POST" or path not in ("/api/rk1820/run", "/api/rk1820/cancel"):
+    if handler.command != "POST" or path not in ("/api/rk1820/run", "/api/rk1820/cancel", "/api/rk1820/search"):
         return send(404, {"error": "Unknown route."})
     try:
         length = int(handler.headers.get("Content-Length", "0"))
-        limit = 6 * 1024 * 1024 + 8192 if path.endswith("/run") else 8192
+        limit = 8192 if path.endswith("/cancel") else 6 * 1024 * 1024 + 8192
         if handler.headers.get_content_type() != "application/json" or not 0 < length <= limit:
             return send(400, {"error": "Expected a small JSON request."})
         data = json.loads(handler.rfile.read(length))
@@ -282,6 +282,12 @@ def handle(handler, path, send):
         model = models.installed().get(name) if isinstance(name, str) else None
         if not model:
             return send(404, {"error": "No matching installed RK1820 model."})
+        if path.endswith("/search") or model.runner == "search":
+            if __package__:
+                from .smart_search import search
+            else:
+                from smart_search import search
+            return send(200, search(model, data, token, reuse=path.endswith("/search")))
         result = run(model, data.get("prompt", ""), data.get("cards", "auto"), data.get("devices"),
                      data.get("image", "coffee.jpg"), token, data.get("media"))
     except Busy as error:

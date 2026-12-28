@@ -19,7 +19,7 @@
 | [语音合成](example-tts.md) | — | ✓ | — |
 | [大模型对话](example-chat.md) | — | ✓ | ✓ |
 | [中英短句翻译](example-translate.md) | — | ✓ | ✓ |
-| [文本向量化](example-embedding.md) | — | ✓ | ✓ |
+| [智能搜索](example-embedding.md) | — | ✓ | ✓ |
 | [文本重排](example-rerank.md) | — | ✓ | ✓ |
 | [文本分类](example-rk1820-intent.md) | — | — | ✓ |
 

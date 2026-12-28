@@ -19,7 +19,7 @@ Follow an application link for inputs and examples. The RK1820 column lists task
 | [Speech synthesis](example-tts.md) | — | ✓ | — |
 | [LLM Chat](example-chat.md) | — | ✓ | ✓ |
 | [English–Chinese translation](example-translate.md) | — | ✓ | ✓ |
-| [Text embeddings](example-embedding.md) | — | ✓ | ✓ |
+| [Smart search](example-embedding.md) | — | ✓ | ✓ |
 | [Document reranking](example-rerank.md) | — | ✓ | ✓ |
 | [Text classification](example-rk1820-intent.md) | — | — | ✓ |
 

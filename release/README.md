@@ -17,10 +17,16 @@ To use existing H.264 clips at their own frame rates, pass a directory
 containing `shibuya-00.mp4` through `shibuya-03.mp4` as the first argument.
 The files stay outside Git. Live cameras keep their own frame rates.
 
+Build the RK1820 search runner with the RKNN3 Model Zoo for the bundled
+runtime. On ARM64 run `./release/build-search.sh /path/to/rknn3-model-zoo`.
+On x86-64 prefix the command with `CXX=aarch64-linux-gnu-g++`. Docker needs
+only the generated `build/search/gme` executable. If you compile on a board,
+copy it to that path on the build host.
+
 ```bash
 IMAGE=ghcr.io/mixtile-rockchip/mixtile-ai-kit
-VERSION=0.2.3
-BUILD=12
+VERSION=0.2.4
+BUILD=13
 RUNTIME="$IMAGE:runtime-0.2.1"
 python3 -B -m unittest discover -s tests
 docker buildx build --platform linux/arm64 --load --network=none \
@@ -39,10 +45,10 @@ Replace the placeholder below with its 64 lowercase hexadecimal digits.
 
 ```json
 {
-  "version": "0.2.3",
-  "build": 12,
+  "version": "0.2.4",
+  "build": 13,
   "digest": "sha256:<digest>",
-  "notes": "Browse bilingual guides for 18 AI applications by chip and run updated C++, Python and HTTP examples."
+  "notes": "Search passages on RK3588 or RK1820 and find photos with GME on one RK1820. Preload the model or search directly."
 }
 ```
 

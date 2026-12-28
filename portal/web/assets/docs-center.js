@@ -66,7 +66,7 @@
         ["example-tts", "audio", "语音合成", "Speech synthesis", "Piper · WAV", "rest", "#examples/tts"],
         ["example-chat", "language", "大模型对话", "LLM Chat", "Qwen · VL · tokens", "services", "#examples/chat"],
         ["example-translate", "language", "中英短句翻译", "English–Chinese translation", "Qwen · HY-MT", "rest", "#examples/translate"],
-        ["example-embedding", "language", "文本向量化", "Text embeddings", "MiniLM · Qwen3-Embedding", "example-rerank", "#examples/embedding"],
+        ["example-embedding", "language", "智能搜索", "Smart search", "MiniLM · Qwen3-Embedding · GME", "example-rerank", "#examples/embedding"],
         ["example-rerank", "language", "文本重排", "Document reranking", "Qwen · reranker", "example-embedding", "#examples/rerank"],
         ["example-rk1820-intent", "language", "文本分类", "Text classification", "Laya · RK1820", "rk1820", "#examples/rk1820-intent"],
     ];

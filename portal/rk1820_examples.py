@@ -23,7 +23,7 @@ APPS = {
     "ocr": ("Vision", "Document OCR", "Read printed text from a document or screenshot.", "ocr-sample.png", "Read text"),
     "asr": ("Audio", "Speech recognition", "Transcribe a short clip in offline or streaming mode.", "asr", "Transcribe"),
     "translate": ("Language", "Translation", "Translate a short message into another language.", "translate", "Translate"),
-    "embedding": ("Language", "Text embeddings", "Generate and download a normalized text vector.", "embedding", "Embed"),
+    "embedding": ("Language", "Smart search", "Rank passages by meaning or use GME to search photos.", "embedding", "Search"),
     "rerank": ("Language", "Text reranking", "Score how well a passage answers a query.", "rerank", "Score passage"),
     "intent": ("Language", "Text classification", "Route a support request by topic.", "embedding", "Classify"),
 }
@@ -66,6 +66,9 @@ LANGUAGE_MODELS = {
     "Qwen3-Embedding-0.6B": ("embedding", "Qwen3_Embedding"),
     "Qwen3-Reranker-0.6B": ("rerank", "Qwen3_Reranker"),
 }
+GME = "gme-Qwen2-VL-2B-Instruct"
+SEARCH_MODELS = (GME, "Qwen3-Embedding-0.6B")
+GME_PACKAGE = GME + "-448x448-w4a16-w6a16-8-2048"
 LAYA = "Laya-w8a16-8-512-normal"
 
 
@@ -86,6 +89,11 @@ def extra():
         args = (tools / binary, *models.pair(graph), graph.with_suffix(".tokenizer.gguf"), graph.with_suffix(".embed.bin"))
         if os.access(args[0], os.X_OK) and models.present(args):
             yield models.Model(name, task, (1,), root, "sample", args)
+    root = models.downloaded(ms / GME_PACKAGE)
+    files = [root / (GME + suffix) for suffix in ("-vision.rknn", "-vision.weight", "-llm.rknn",
+             "-llm.weight", "-llm.tokenizer.gguf", "-llm.embed.bin")]
+    if os.access(tools / "gme", os.X_OK) and models.present(files):
+        yield models.Model(GME, "embedding", (1,), root, "search")
     laya = models.downloaded(ms / LAYA)
     if not (laya / ".complete").is_file():
         laya = models.TOOLS / "multicard/laya"
@@ -105,6 +113,8 @@ def downloadable():
         yield folder.name, task, name, (1,)
     for name, (task, _) in LANGUAGE_MODELS.items():
         yield name + "-w4a16-8-2048", task, name, (1,)
+    if os.access(models.TOOLS / "apps/gme", os.X_OK):
+        yield GME_PACKAGE, "embedding", GME, (1,)
     yield LAYA, "intent", "Laya", (1,)
     for package, (task, _) in models.COMPONENTS.items():
         yield package, task, package, (1, 2)
@@ -123,6 +133,11 @@ def catalog(host, packages, installed, card_count):
     ready = set()
 
     def add(task, name, item):
+        if task == "embedding":
+            # Legacy segmented models still support single vectors in Quick Test.
+            if name not in SEARCH_MODELS:
+                return
+            item["image_search"] = name == GME
         groups.setdefault(task, {})[item["id"]] = item
         for other in ("video", "grounding"):
             if name in MODELS[other]:
@@ -168,7 +183,7 @@ def catalog(host, packages, installed, card_count):
         if task == "pose":
             row["rtsp"] = "One RTSP video input"
         items = sorted(groups[task].values(), key=lambda m: (
-            "downloads" in m, min(m["cards"]), not m["name"].startswith(models.DEFAULT), m["name"]))
+            "downloads" in m, not m.get("image_search"), min(m["cards"]), not m["name"].startswith(models.DEFAULT), m["name"]))
         choices = [m["name"] for m in items if "downloads" not in m]
         row.update(id="rk1820-" + task, task=task, models=items, selected=items[0]["id"], choices=choices,
                    state="installed" if choices else "installable", mode="rk1820" if choices else "download",

@@ -391,10 +391,10 @@ window.rk1820Apps = (() => {
       reader.readAsDataURL(blob);
     });
   }
-  async function imageData(file, withPreview = false) {
+  async function imageData(file, withPreview = false, maxSide = 1440) {
     const img = await createImageBitmap(file);
     const canvas = document.createElement("canvas");
-    const scale = Math.min(1, 1440 / Math.max(img.width, img.height));
+    const scale = Math.min(1, maxSide / Math.max(img.width, img.height));
     canvas.width = Math.max(1, Math.round(img.width * scale));
     canvas.height = Math.max(1, Math.round(img.height * scale));
     canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
@@ -632,7 +632,7 @@ window.rk1820Apps = (() => {
     ocr:["文字识别","读取文档或截图中的印刷文字。","识别文字"],
     asr:["语音识别","选择流式或离线模型转写一段音频。","转写音频"],
     translate:["短句翻译","选择目标语言，翻译一段短文本。","翻译"],
-    embedding:["文本向量化","生成并下载归一化文本向量。","生成向量"],
+    embedding:["智能搜索","用自然语言搜索文档，选择 GME 还可以搜图片。","搜索"],
     rerank:["文本重排","计算段落与问题的相关程度。","计算得分"],
     intent:["文本分类","根据主题对客服请求进行分类。","分类"]
   };
@@ -683,7 +683,7 @@ window.rk1820Apps = (() => {
       window.appChoices.download(item, row);
     }, {signal});
   }
-  function videoPicker(row, host, signal) {
+  function devicePicker(row, host, signal) {
     const model = document.createElement("select"), placement = document.createElement("select");
     host.className = "rk-video-controls";
     host.append(model, placement);
@@ -696,7 +696,9 @@ window.rk1820Apps = (() => {
       placement.setAttribute("aria-label", t("RK1820 卡位", "RK1820 placement"));
       if (!running) {
         configurePlacement(placement, devices, row.task === "video" ? [1, 2] : [1], false);
-      } else if (assigned.length && placement.selectedOptions[0]) {
+      }
+      if (assigned.length && placement.selectedOptions[0]) {
+        placement.selectedOptions[0].disabled = false;
         placement.selectedOptions[0].textContent = assigned.map(bus => {
           const i = devices.findIndex(d => d.bus === bus);
           return i < 0 ? bus : cardName(i);
@@ -719,6 +721,7 @@ window.rk1820Apps = (() => {
     refresh();
     signal.addEventListener("abort", () => clearTimeout(timer), {once:true});
     return {
+      model, placement,
       set assigned(buses) {
         assigned = buses;
         update();
@@ -796,7 +799,7 @@ window.rk1820Apps = (() => {
       if (event.key === "Enter" || event.key === " ") { event.preventDefault(); img.click(); }
     };
   }
-  return {useChat, mount, placements, speed, messagePhoto, selector, videoPicker,
+  return {useChat, mount, placements, speed, messagePhoto, selector, devicePicker, imageData,
           free, options, configurePlacement, newRun, cardApi, cardResult,
           describe, targetFor, summary, cardName, stateLabel, freeLabel};
 })();

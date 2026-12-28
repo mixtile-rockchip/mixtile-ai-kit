@@ -25,6 +25,9 @@ def resolve(rows, records, catalog, chip, project=None):
                  action="Detect objects", sample=dict(file="../lab-samples/aerial.jpg", label="Harbor"))
     cards = []
     for item in [*rows, extra]:
+        if item["id"] == "embedding":
+            item = dict(item, title="Smart search", zhTitle="智能搜索", action="Search",
+                        description="Find relevant passages by meaning and compare similarity scores.")
         if item["id"] in choices:
             cards.append(application_card(item, choices[item["id"]], chip))
     return cards, bindings
@@ -93,7 +96,7 @@ def render_page(web, caps):
         if pcie:
             page = page.replace("</body>", '<script defer src="/assets/rk1820-runtime.js?v=2"></script>'
                                 '<script defer src="/assets/rk1820.js?v=8"></script></body>')
-    scripts = "app-choices|workspace|model-lab|hub-downloads|rk1820(?:-apps|-runtime)?|demos/examples|platform|locale|developer-releases|settings|docs-center|sdk-panel|monitor|access|quick-jump"
+    scripts = "app-choices|workspace|model-lab|hub-downloads|rk1820(?:-apps|-runtime)?|demos/examples|smart-search|platform|locale|developer-releases|settings|docs-center|sdk-panel|monitor|access|quick-jump"
     page = re.sub(rf"(/assets/(?:{scripts})\.(?:js|css))\?v=[\w.-]+", rf"\1?v={version or 'local'}", page)
     active = {c["category"] for c in caps["items"]}
     for category in {"Vision", "Language", "Audio"} - active:
@@ -151,6 +154,11 @@ def prepare_application(handler, path, project, web, send):
     recipe, parts = bindings.get(app, (None, {}))
     if not parts and recipe:
         return send(409, {"error":"Download the model before starting this example.", "model":recipe["name"]})
+    if path == "/api/examples/embedding/session":
+        if TARGET != "rk3588" or handler.command != "POST" or not parts or os.getenv("AI_CENTER_UI_ONLY") == "1":
+            return send(404, {"error":"MiniLM is unavailable."})
+        from smart_search import host_session
+        return host_session(handler, send)
     if app == "asr" and path == "/api/examples/asr/live":
         handler.speech_models = [project / "models" / parts[k]["name"]
                                  for k in ("encoder", "decoder", "joiner", "tokens")]

@@ -18,14 +18,14 @@
     ocr:"定位图片中的文字区域并提取文本。",
     translate:"中英短句双向翻译，可交换语种并复制译文。",
     chat:"与设备上的 Qwen 模型对话，可附加短文本并查看历史记录。",
-    embedding:"计算各句与首句之间的余弦相似度。",
+    embedding:"根据语义查找相关段落，按相似度排序。",
     rerank:"按与查询内容的相关程度为候选段落排序。",
   };
   const actions = {
     "image-detection":"检测目标", classification:"识别类别", video:"开始预览",
     asr:"转写样例", recordings:"转写录音", tts:"生成语音", depth:"估计深度",
     grounding:"定位目标", pose:"估计姿态", segmentation:"分割图片", ocr:"识别文字",
-    translate:"打开翻译", chat:"开始对话", embedding:"比较句子", rerank:"排序段落",
+    translate:"打开翻译", chat:"开始对话", embedding:"搜索", rerank:"排序段落",
   };
   const streamNames = {video:"最多 4 路 RTSP 视频", asr:"RTSP 音频输入", pose:"单路 RTSP 视频"};
   const titleFor = row => {
@@ -38,6 +38,7 @@
   const descriptionFor = row => row.mode === "package" ? t("上传音频或运行样例，试听和下载分离后的音轨。", row.description) :
     row.task && window.rk1820Apps ? window.rk1820Apps.describe(row).description :
     row.id === "oriented-detection" ? t("检测图片中的目标并绘制旋转框。", row.description) :
+    row.targets && row.id === "embedding" ? t("用自然语言搜索文档，选择 RK1820 上的 GME 还可以搜图片。", "Search passages by meaning or use GME on RK1820 to find images.") :
     row.targets && row.id === "translate" ? t("RK3588 支持中英互译，RK1820 可选择多种目标语言。", "Translate between English and Chinese on RK3588 or choose more languages on RK1820.") :
     t(descriptions[row.id] || row.description, row.id === "chat"
     ? "Chat with Qwen on your device, attach short text files and revisit earlier conversations."
@@ -1043,7 +1044,7 @@
     "image-detection":["目标检测结果","Detected objects"],
     classification:["分类结果","Top predictions"], segmentation:["实例掩码","Instance masks"],
     ocr:["文字区域","Text regions"], recordings:["转写文本","Transcript"], tts:["合成语音","Generated audio"],
-    embedding:["句子相似度","Sentence similarity"], rerank:["段落排序","Ranked passages"],
+    rerank:["段落排序","Ranked passages"],
     grounding:["定位结果","Located objects"], pose:["人体关键点","Pose keypoints"], asr:["实时转写","Live transcript"],
   };
   const packageMessages = {
@@ -1192,7 +1193,7 @@
     const headActions = node("div", "", "ex-heading-actions");
     headActions.append(model);
     model.replaceChildren(icon("chip"));
-    const picker = device === "rk1820" ? window.rk1820Apps.videoPicker(row, model, signal)
+    const picker = device === "rk1820" ? window.rk1820Apps.devicePicker(row, model, signal)
                                        : window.appChoices.picker(row, model, signal);
     if (row.id === "classification") headActions.append(classifierLink(signal));
     const docs = link("", guideURL(row), "ex-action ex-guide");
@@ -1232,6 +1233,9 @@
       usage.append(item);
     }
     host.append(body, usage);
+    if (row.id === "embedding") {
+      return window.smartSearch(pane, row, picker, device, signal, {node, icon, btn, localize, t});
+    }
     if (row.id === "video") {
       showVideo(pane, signal, row, picker);
       return;
@@ -1275,7 +1279,6 @@
     }
 
     const labels = {
-      embedding: "2 to 8 sentences, one per line",
       grounding: "Object description",
       rerank: "Query",
       tts: "Text to speak",
@@ -1283,7 +1286,7 @@
     if (row.default) {
       text = field(pane, labels[row.id] || "Text", node("textarea"));
       text.value = row.default;
-      text.maxLength = row.id === "embedding" ? 1927 : 240;
+      text.maxLength = 240;
     }
     if (row.id === "rerank") {
       passages = field(pane, "Candidate passages, one per line", node("textarea"));
@@ -1314,7 +1317,6 @@
       if (picture) picture.alt = t(...resultNames[row.id]);
       const headings = {
         classification:[["类别","Class"],["置信度","Confidence"]],
-        embedding:[["句子","Sentence"],["相似度","Similarity"]],
         rerank:[["排名","Rank"],["段落","Passage"]],
       }[row.id];
       if (headings) result.querySelectorAll("th").forEach((cell,i) => {
@@ -1386,11 +1388,9 @@
         const data = {};
         if (text && !text.value.trim()) throw issue("请输入文本。","Enter some text.");
         if (text) data.text = text.value;
-        if (row.id === "embedding") data.sentences = text.value.split("\n").map(line => line.trim()).filter(Boolean);
         if (passages) data.sentences = passages.value.split("\n").map(line => line.trim()).filter(Boolean);
         if (data.sentences) {
           if (passages && data.sentences.length !== 2) throw issue("请输入两段候选内容，每行一段。","Enter two passages, one per line.");
-          if (data.sentences.length < 2 || data.sentences.length > 8) throw issue("请输入 2 至 8 个句子，每行一句。","Enter 2 to 8 sentences, one per line.");
           if (data.sentences.some(line => Array.from(line).length > 240)) throw issue("每行最多输入 240 个字符。","Each line may contain up to 240 characters.");
         }
         let {body, type} = media?.payload(data) || {body: JSON.stringify(data), type: "application/json"};
@@ -1458,7 +1458,7 @@
         if (media) media.fields.disabled = false;
       }
     }, "ex-action primary");
-    const zhLabels = {embedding:"输入 2 至 8 个句子，每行一句", grounding:"目标描述", rerank:"查询内容", tts:"朗读文本"};
+    const zhLabels = {grounding:"目标描述", rerank:"查询内容", tts:"朗读文本"};
     localize(signal, () => {
       run.replaceChildren(icon("play"), t(actions[row.id] || row.action, row.action));
       if (text) text.labels[0].textContent = t(zhLabels[row.id] || "文本", labels[row.id] || "Text");
@@ -1488,7 +1488,7 @@
     resetResult();
   }
 
-  function renderScoreTable(output, id, result) {
+  function renderScoreTable(output, result) {
     const lines = result.trim().split("\n");
     const table = node("div", "", "table-wrap");
     const rows = lines.map(line => {
@@ -1496,12 +1496,12 @@
       if (tab < 0) return null;
       const first = line.slice(0, tab);
       const second = line.slice(tab + 1);
-      return id === "embedding" ? [second, first] : [first, second];
+      return [first, second];
     });
     if (rows.some(row => !row)) {
       output.append(node("p", result, "ex-transcript"));
     } else {
-      tableContent(table, id === "embedding" ? ["Sentence", "Similarity"] : ["Rank", "Passage"], rows);
+      tableContent(table, ["Rank", "Passage"], rows);
       output.append(table);
     }
   }
@@ -1591,8 +1591,8 @@
       const text = data.lines.map(line => line.text).join("\n");
       recognized.append(node("p", text, text ? "ex-transcript" : "ex-transcript ex-no-text"));
       output.append(recognized);
-    } else if (row.id === "embedding" || row.id === "rerank") {
-      renderScoreTable(output, row.id, data.result);
+    } else if (row.id === "rerank") {
+      renderScoreTable(output, data.result);
     } else {
       if (!data.result?.trim()) throw issue("未识别到语音，请检查录音。", "No speech recognized. Check the recording.");
       output.append(node("p", data.result, "ex-transcript"));
@@ -1645,7 +1645,7 @@
       if (row?.mode === "package") return window.modelPackages.mount(host, row, signal);
       if (row?.mode === "rk1820") {
         const pose = row.task === "pose" && row.rtsp;
-        if (row.task === "video" || (pose && path.split("/")[2] !== "photo")) {
+        if (row.task === "embedding" || row.task === "video" || (pose && path.split("/")[2] !== "photo")) {
           return details({...row, id:row.task}, signal, notice, "rk1820");
         }
         window.rk1820Apps.mount(host, row, signal, guideURL(item));
