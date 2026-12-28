@@ -299,12 +299,15 @@
           output.replaceChildren(make("h3","",["推理结果","Inference result"]),make("p",run.disabled?"lab-alert":"lab-muted",run.disabled?errors.peers:["选择输入后运行，结果将显示在这里。","Choose an input and run the model to see results here."]));
           code.hidden=run.disabled;
           const {api,payload}=request();
-          const lines=["import base64, json, os, sys","from pathlib import Path","from urllib.request import Request, urlopen","",
-            "# Set SDK_API_KEY using API Explorer", "# "+tasks[task][1]+" · "+f.name,
+          const inputs = Number(!!file) + Number(!!file2);
+          const usage = "python3 test_model.py" + [" INPUT_FILE", " SECOND_FILE"].slice(0, inputs).join("");
+          const lines=["# "+usage, "import base64, json, sys","from pathlib import Path","from urllib.request import Request, urlopen","",
+            "# "+tasks[task][1]+" · "+f.name,
             "url = "+JSON.stringify(api),"payload = json.loads("+JSON.stringify(JSON.stringify(payload))+")"];
+          if(inputs)lines.push("if len(sys.argv) != "+(inputs + 1)+":", '    raise SystemExit("Usage: '+usage+'")');
           if(file)lines.push('payload["data"] = base64.b64encode(Path(sys.argv[1]).read_bytes()).decode()');
           if(file2)lines.push('payload["secondData"] = base64.b64encode(Path(sys.argv['+(file?2:1)+']).read_bytes()).decode()');
-          lines.push('req = Request(url, json.dumps(payload).encode(), {"Content-Type":"application/json","X-Model-Test":"1","Authorization":"Bearer "+os.environ["SDK_API_KEY"]})',
+          lines.push('req = Request(url, json.dumps(payload).encode(), {"Content-Type":"application/json","X-Model-Test":"1"})',
             'with urlopen(req, timeout=300) as response:',"    report = json.load(response)");
           if(visual||task==="diffusion")lines.push('if "preview" in report:', '    Path("result.jpg").write_bytes(base64.b64decode(report.pop("preview")))');
           if(["tts","mms"].includes(task))lines.push('Path("result.wav").write_bytes(base64.b64decode(report.pop("audio")))');

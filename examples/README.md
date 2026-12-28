@@ -17,6 +17,7 @@ to specify the context supported by your export.
 | Target | Runtime | Files alongside manifest.json |
 | --- | --- | --- |
 | RK3588 | `rkllm` | `model.rkllm` |
+| RK1820 | `rknn3-llm` | `model.rknn`, `model.weight`, `model.tokenizer.gguf`, `model.embed.bin` |
 
 ```json
 {
@@ -27,8 +28,9 @@ to specify the context supported by your export.
 
 Select **Open chat → Load model**. Unload any active model first.
 These packages use the built-in text chat workers. The loader accepts context
-windows of 1024–4096 tokens on RK3588. Choose
-a value within your export and available memory. Split graphs, image models
+windows of 1024–4096 tokens on RK3588. For a single-card RK1820 ZIP,
+set `runtime` to `rknn3-llm`. The manifest accepts 1024–131072 tokens.
+Choose a value within your export and available memory. Split graphs, image models
 and raw training weights need separate integration.
 
 ## Separate two speakers

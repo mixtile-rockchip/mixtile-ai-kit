@@ -1,7 +1,7 @@
 # Mixtile AI Kit
 
-Run vision, audio and language examples on RK3568 and RK3588 boards.
-Both use one ARM64 image. Download models in Model Hub or
+Run AI applications on RK3568 and RK3588 boards, including RK3588 hosts
+with RK1820 cards. Use one ARM64 image. Download models in Model Hub or
 [import a package](examples/README.md).
 
 ## 1. Install on Mixtile OS
@@ -24,9 +24,13 @@ To store models and user data on a drive mounted at `/data`, use
 `./install.sh --data-root /data` on first install. Updates reuse
 `/data/mixtile-ai`. The default directory is `/var/lib/mixtile-ai/data`.
 
-Open `http://<board-ip>:8088/`. In **Model Hub**, search for
-`resnet50-v2-7`, select **Download to device**, then **Run example**.
-The sample photo should return **Egyptian cat**.
+Open `http://<board-ip>:8088/`. In **Vision → Image classification**, select
+the host chip, choose the model starting with `resnet50-v2-7` and download
+it when prompted. Classify the sample photo and look for **Egyptian cat**.
+Open **Documentation** for
+per-application inputs, examples and HTTP requests. For a list of supported
+applications by chip, see the [English](portal/web/assets/sdk-docs/en/hardware.md)
+or [Chinese](portal/web/assets/sdk-docs/zh/hardware.md) guide.
 
 On an RK3588 host with RK1820 cards, choose a device and a compatible
 model in the application or chat. **Device Monitor → RK1820 quick test** lists
@@ -35,6 +39,9 @@ installed and downloadable models. Select **Download model**, then
 contain weights, graphs and related data such as labels and tokenizers.
 The board needs matching firmware and a PCIe driver.
 Grant the `video` group read/write access to `/dev/pcie-rkep-*` on the host.
+
+See the [RK1820 guide](portal/web/assets/sdk-docs/en/rk1820.md) for card
+selection, runtime updates and a one-shot detection request.
 
 For **Qwen3-4B** on two RK1820 cards, select **2K · Fast** in Chat or
 choose a longer window to use the 32K export. If you already have the

@@ -78,7 +78,9 @@ def capabilities(project, web):
 def render_page(web, caps):
     """Expose only the routes and UI assets supported on this device."""
     page = (web / "index.html").read_text()
-    page = page.replace("<html ", f'<html data-soc="{TARGET.upper()}" ', 1)
+    version = re.sub(r"[^a-zA-Z0-9.-]", "", os.getenv("MIXTILE_VERSION", ""))
+    apps = " ".join(c["id"] for c in caps["items"] if re.fullmatch(r"[a-z0-9-]+", c.get("id", "")))
+    page = page.replace("<html ", f'<html data-soc="{TARGET.upper()}" data-kit-version="{version}" data-apps="{apps}" ', 1)
     pcie = has_rk1820()
     if pcie:
         page = page.replace("<html ", '<html data-pcie="RK1820" ', 1)
@@ -92,7 +94,7 @@ def render_page(web, caps):
             page = page.replace("</body>", '<script defer src="/assets/rk1820-runtime.js?v=2"></script>'
                                 '<script defer src="/assets/rk1820.js?v=8"></script></body>')
     scripts = "app-choices|workspace|model-lab|hub-downloads|rk1820(?:-apps|-runtime)?|demos/examples|platform|locale|developer-releases|settings|docs-center|sdk-panel|monitor|access|quick-jump"
-    page = re.sub(rf"(/assets/(?:{scripts})\.(?:js|css))\?v=[\w.-]+", r"\1?v=devices-2", page)
+    page = re.sub(rf"(/assets/(?:{scripts})\.(?:js|css))\?v=[\w.-]+", rf"\1?v={version or 'local'}", page)
     active = {c["category"] for c in caps["items"]}
     for category in {"Vision", "Language", "Audio"} - active:
         attr = f'data-category="{category}"'

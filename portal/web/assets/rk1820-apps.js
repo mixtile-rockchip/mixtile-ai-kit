@@ -440,11 +440,11 @@ window.rk1820Apps = (() => {
     output.src = canvas.toDataURL("image/jpeg", .94);
     output.hidden = false;
   }
-  function mount(host, row, signal) {
+  function mount(host, row, signal, guideURL) {
     const task = row.task, photo = row.category === "Vision", audio = task === "asr";
     const page = document.createElement("div");
     page.className = "rk-example";
-    page.innerHTML = '<a class="muted"></a><h1></h1><p class="muted"></p>' +
+    page.innerHTML = '<div class="rk-row"><a class="muted"></a><a class="rk-guide"></a></div><h1></h1><p class="muted"></p>' +
       '<form><div class="card"><div class="rk-picks"><label>Model<select name="model"></select></label>' +
       '<label>RK1820 placement<select name="placement"></select></label></div>' +
       '<div class="rk-source"><img alt="Input"><audio controls preload="metadata"></audio>' +
@@ -462,6 +462,7 @@ window.rk1820Apps = (() => {
     const preview = photo ? $("img") : $("audio"), output = $("section img"), save = $("section a");
     const hint = $("section p");
     $("a").href = "#examples/" + row.category.toLowerCase();
+    $(".rk-guide").href = guideURL;
     $(".rk-source").hidden = !photo && !audio;
     $("img").hidden = !photo;
     $("audio").hidden = !audio;
@@ -587,6 +588,7 @@ window.rk1820Apps = (() => {
     localize(signal, () => {
       const copy = describe(row);
       $("a").textContent = "← " + t(categories[row.category], row.category + " applications");
+      $(".rk-guide").textContent = t("使用文档","Guide");
       $("h1").textContent = copy.title;
       $("p").textContent = copy.description;
       submit.textContent = copy.action;

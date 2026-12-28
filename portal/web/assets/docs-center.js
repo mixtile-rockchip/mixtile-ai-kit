@@ -1,26 +1,24 @@
 (() => {
     'use strict';
 
-    const toolkit = 'https://github.com/airockchip/rknn-toolkit2';
-    const zoo = 'https://github.com/airockchip/rknn_model_zoo';
-    const llm = 'https://github.com/airockchip/rknn-llm';
-    const mixtileOs = 'https://github.com/mixtile-rockchip/mixtile-os';
-    const rk3588 = 'https://www.rock-chips.com/a/en/products/RK35_Series/2022/0926/1660.html';
-    const versions = ['2.5.0', '2.3.2'];
     const {t} = window.sdkLocale;
+    const {soc, pcie, kitVersion, apps} = document.documentElement.dataset;
+    const supported = apps === undefined ? null : new Set(apps.split(' '));
     const groups = {
-        foundations: ['平台与工具链', 'Platform & tools', 'chip'],
-        models: ['模型与部署', 'Models & deployment', 'cube'],
-        interfaces: ['SDK 与服务', 'SDKs & services', 'code'],
-        examples: ['应用示例', 'Examples', 'layers'],
+        start: ['快速上手', 'Getting started', 'layers'],
+        interfaces: ['开发接入', 'Integration', 'code'],
+        models: ['模型与转换', 'Models & conversion', 'cube'],
+        foundations: ['工具与排查', 'Tools & diagnostics', 'chip'],
+        vision: ['视觉应用', 'Vision', 'layers'],
+        audio: ['音频应用', 'Audio', 'layers'],
+        language: ['语言应用', 'Language', 'layers'],
     };
     const platformLinks = {
-        '#examples': ['应用示例', 'AI examples'], '#device': ['设备监控', 'Device Monitor'],
-        '#tasks': ['任务中心', 'Task Center'], '#convert': ['模型转换', 'Model Converter'], '#examples/image-detection': ['图片目标检测', 'Image object detection'],
+        '#device': ['设备监控', 'Device Monitor'], '#settings': ['设置', 'Settings'],
+        '#models': ['模型库', 'Model Hub'], '#convert': ['模型转换', 'Model Converter'],
         '#api': ['API 调试', 'API Explorer'], '#sdk': ['SDK 快速上手', 'SDK Quick Start'],
-        '#examples/vision': ['视觉应用', 'Vision'], '#examples/audio': ['音频应用', 'Audio'],
-        '#examples/language': ['语言应用', 'Language'], '/openapi.json':['OpenAPI 规范', 'OpenAPI specification'],
     };
+
     function icon(id) {
         const ns = 'http://www.w3.org/2000/svg';
         const svg = document.createElementNS(ns, 'svg');
@@ -31,80 +29,68 @@
         svg.append(use);
         return svg;
     }
+    // Stable document IDs also keep links from earlier releases working.
     const articles = [
-        ['deploy', 'foundations', '容器安装与首次推理', 'Install and run your first example', 'Ubuntu · ARM64',
-            'Rockchip RKNN Toolkit2', toolkit, 'bsp', '#sdk'],
-        ['video-benchmark', 'interfaces', '多路视频性能测试', 'Video performance testing', 'H.264',
-            'Rockchip Model Zoo', zoo, 'adapter', '#tasks'],
-        ['adapter', 'interfaces', 'C++ 视频模型适配器', 'C++ video model adapter', 'SDK · C++17',
-            'Rockchip RKNN Runtime', toolkit, 'cpp-sdk', '#sdk'],
-        ['delivery', 'foundations', '在容器外使用 SDK', 'Use the SDK outside Docker', 'C/C++ · HTTP',
-            'Rockchip RKNN Toolkit2', toolkit, 'deploy', '#sdk'],
-        ['hardware', 'foundations', 'RK3588 硬件开发手册', 'RK3588 hardware guide', 'RK3588',
-            'Rockchip RK3588 SoC', rk3588, 'bsp', '#device'],
-        ['bsp', 'foundations', 'BSP 与系统镜像', 'BSP and system images', 'Mixtile OS BSP',
-            'Mixtile OS GitHub', mixtileOs, 'hardware', '#device',
-            [['Mixtile OS build instructions', `${mixtileOs}#build-from-source`],
-                ['Mixtile OS Releases', `${mixtileOs}/releases/latest`]]],
-        ['toolkit', 'foundations', 'RKNN Toolkit2 安装指南', 'Install RKNN Toolkit2', 'RKNN Toolkit2',
-            'Rockchip RKNN Toolkit2', `${toolkit}/tree/v{{sdk}}/rknn-toolkit2`, 'convert', '#convert'],
-        ['runtime', 'foundations', 'RKNN Runtime C/C++ API', 'RKNN Runtime C/C++ API', 'RKNN Runtime',
-            'Rockchip rknn_api.h', `${toolkit}/blob/v{{sdk}}/rknpu2/runtime/Linux/librknn_api/include/rknn_api.h`, 'cpp-sdk', '#api'],
-        ['convert', 'models', 'ONNX 转 RKNN 操作指南', 'Convert ONNX to RKNN', 'RKNN Toolkit2',
-            'Rockchip ONNX examples', `${toolkit}/tree/v{{sdk}}/rknn-toolkit2/examples/onnx`, 'quantize', '#convert'],
-        ['quantize', 'models', 'INT8 量化指南', 'INT8 quantization guide', 'RKNN Toolkit2',
-            'Rockchip RKNN Toolkit2 releases', `${toolkit}/releases/tag/v{{sdk}}`, 'convert', '#convert'],
-        ['yolo26', 'models', 'YOLO26 部署指南', 'Deploy YOLO26', 'RKNN Model Zoo v2.5.0',
-            'Rockchip YOLO26 example', `${zoo}/tree/v2.5.0/examples/yolo26`, 'services', '#examples/image-detection'],
-        ['rkllm', 'models', 'RKLLM 部署指南', 'Deploy RKLLM', 'RKLLM Runtime v1.3.1',
-            'Rockchip RKNN-LLM v1.3.1', `${llm}/releases/tag/release-v1.3.1`, 'rest', '/openapi.json'],
-        ['python-sdk', 'interfaces', 'Python SDK', 'Python SDK', 'RKNN Toolkit Lite2',
-            'Rockchip RKNN Toolkit Lite2 examples', `${toolkit}/tree/v{{sdk}}/rknn-toolkit-lite2/examples`, 'rest', '#api'],
-        ['cpp-sdk', 'interfaces', 'C++ SDK', 'C++ SDK', 'RKNN Runtime',
-            'Rockchip build & deployment examples', `${zoo}/tree/v{{sdk}}/examples/mobilenet`, 'runtime', '#convert'],
-        ['rest', 'interfaces', 'REST API 文档', 'REST API reference', 'OpenAPI 3.1',
-            'OpenAPI JSON', '/openapi.json', 'services', '#api'],
-        ['services', 'interfaces', '常驻推理服务开发指南', 'Persistent inference services', 'RKNN / RKLLM',
-            'Rockchip RKLLM server demo', `${llm}/tree/release-v1.3.1/examples/rkllm_server_demo`, 'rest', '#api'],
+        ["deploy", "start", "安装与首次推理", "Installation and first inference", "Mixtile OS", "models", "#sdk"],
+        ["hardware", "start", "各芯片支持的应用", "Applications by device", "RK3568 · RK3588 · RK1820", "bsp", "#device"],
+        ["models", "start", "下载与切换模型", "Download and switch models", "Model Hub", "packages", "#models"],
+        ["rk1820", "start", "RK1820 加速卡", "RK1820 accelerators", "RKNN3 · PCIe", "example-chat", "#device"],
+        ["update", "start", "更新与数据目录", "Updates and storage", "Docker · systemd", "deploy", "#settings"],
+        ["delivery", "interfaces", "在容器外使用 SDK", "Use the SDK outside Docker", "C / C++", "cpp-sdk", "#sdk"],
+        ["cpp-sdk", "interfaces", "接入 C/C++ 工程", "C/C++ integration", "CMake · RKNN", "runtime", "#sdk"],
+        ["adapter", "interfaces", "视频与摄像头分类", "Video and camera classification", "C++ · FFmpeg · RTSP", "delivery", "#sdk"],
+        ["python-sdk", "interfaces", "Python 调用示例", "Python client examples", "Python 3 · HTTP", "rest", "#api"],
+        ["rest", "interfaces", "HTTP 接口与鉴权", "HTTP endpoints and access", "REST · JSON", "services", "#api"],
+        ["services", "interfaces", "加载与复用聊天会话", "Resident chat sessions", "HTTP · SSE", "example-chat", "#api"],
+        ["packages", "models", "导入模型包", "Import a model package", "ZIP · RKLLM · ONNX", "models", "#models"],
+        ["convert", "models", "ONNX 转 RKNN", "Convert ONNX to RKNN", "RK3568 · RK3588", "quantize", "#convert"],
+        ["quantize", "models", "INT8 量化与验证", "INT8 calibration and validation", "RKNN Toolkit2", "convert", "#convert"],
+        ["yolo26", "models", "选择目标检测模型", "Choose a detection model", "YOLO · YOLO26", "example-image-detection", "#models"],
+        ["rkllm", "models", "接入本地语言模型", "Local language models", "RKLLM · RKNN3", "example-chat", "#models"],
+        ["bsp", "foundations", "系统与驱动排查", "OS and driver checks", "Mixtile OS", "hardware", "#device"],
+        ["toolkit", "foundations", "在电脑上使用 Toolkit2", "Toolkit2 on a workstation", "Python · ONNX", "convert", "#convert"],
+        ["runtime", "foundations", "RKNN 输入与输出", "RKNN inputs and outputs", "RKNN · C API", "cpp-sdk", "#sdk"],
+        ["video-benchmark", "foundations", "查看视频推理性能", "Measure video performance", "FPS · RTSP", "example-video", "#device"],
+        ["example-image-detection", "vision", "图片目标检测", "Image object detection", "YOLO", "yolo26", "#examples/image-detection"],
+        ["example-classification", "vision", "图像分类", "Image classification", "ResNet · MobileNet", "delivery", "#examples/classification"],
+        ["example-video", "vision", "多路视频目标检测", "Multi-stream object detection", "MP4 · RTSP", "video-benchmark", "#examples/video"],
+        ["example-depth", "vision", "单目深度估计", "Monocular depth estimation", "Depth Anything V2", "rest", "#examples/depth"],
+        ["example-grounding", "vision", "开放词汇目标检测", "Open-vocabulary object detection", "Qwen · grounding", "example-vqa", "#examples/grounding"],
+        ["example-pose", "vision", "多人姿态估计", "Multi-person pose estimation", "YOLO Pose · RTSP", "example-video", "#examples/pose"],
+        ["example-segmentation", "vision", "实例分割", "Instance segmentation", "YOLO · masks", "example-image-detection", "#examples/segmentation"],
+        ["example-ocr", "vision", "文字检测与识别", "Text detection and recognition", "OCR", "rest", "#examples/ocr"],
+        ["example-oriented-detection", "vision", "旋转目标检测", "Oriented object detection", "YOLO · OBB", "example-image-detection", "#examples/oriented-detection"],
+        ["example-vqa", "vision", "图片问答", "Image question answering", "SmolVLM · RK1820", "example-chat", "#examples/rk1820-vision"],
+        ["example-asr", "audio", "流式语音转写", "Streaming speech transcription", "Zipformer · Qwen3-ASR", "example-recordings", "#examples/asr"],
+        ["example-recordings", "audio", "多语种录音转写", "Multilingual recording transcription", "SenseVoice · Paraformer", "example-asr", "#examples/recordings"],
+        ["example-tts", "audio", "语音合成", "Speech synthesis", "Piper · WAV", "rest", "#examples/tts"],
+        ["example-chat", "language", "大模型对话", "LLM Chat", "Qwen · VL · tokens", "services", "#examples/chat"],
+        ["example-translate", "language", "中英短句翻译", "English–Chinese translation", "Qwen · HY-MT", "rest", "#examples/translate"],
+        ["example-embedding", "language", "文本向量化", "Text embeddings", "MiniLM · Qwen3-Embedding", "example-rerank", "#examples/embedding"],
+        ["example-rerank", "language", "文本重排", "Document reranking", "Qwen · reranker", "example-embedding", "#examples/rerank"],
+        ["example-rk1820-intent", "language", "文本分类", "Text classification", "Laya · RK1820", "rk1820", "#examples/rk1820-intent"],
     ];
-    articles.push(...[
-        ["example-image-detection", "examples", "图片目标检测", "Image object detection", "YOLO26s FP16", "Vision", "#examples/image-detection", "deploy", "#examples/vision"],
-        ["example-classification", "examples", "图像分类", "Image classification", "MobileNetV2 FP16", "Vision", "#examples/classification", "deploy", "#examples/vision"],
-        ["example-video", "examples", "多路视频目标检测", "Multi-stream object detection", "YOLOv5s", "AI Examples", "#examples/video", "deploy", "#examples/vision"],
-        ["example-asr", "examples", "中英流式语音转写", "Streaming speech transcription", "Zipformer", "AI Examples", "#examples/asr", "deploy", "#examples/audio"],
-        ["example-recordings", "examples", "多语种录音转写", "Multilingual recording transcription", "SenseVoice Small", "AI Examples", "#examples/recordings", "deploy", "#examples/audio"],
-        ["example-tts", "examples", "语音合成", "Speech synthesis", "Piper Lessac", "AI Examples", "#examples/tts", "deploy", "#examples/audio"],
-        ["example-depth", "examples", "单目深度估计", "Monocular depth estimation", "Depth Anything V2 Small", "AI Examples", "#examples/depth", "deploy", "#examples/vision"],
-        ["example-grounding", "examples", "开放词汇目标检测", "Open-vocabulary object detection", "Qwen3.5-0.8B W8A8", "AI Examples", "#examples/grounding", "deploy", "#examples/vision"],
-        ["example-pose", "examples", "多人姿态估计", "Multi-person pose estimation", "YOLOv8n-pose", "AI Examples", "#examples/pose", "deploy", "#examples/vision"],
-        ["example-segmentation", "examples", "实例分割", "Instance segmentation", "YOLOv8s-seg", "AI Examples", "#examples/segmentation", "deploy", "#examples/vision"],
-        ["example-ocr", "examples", "文字检测与识别", "Text detection and recognition", "PP-OCRv4", "AI Examples", "#examples/ocr", "deploy", "#examples/vision"],
-        ["example-translate", "examples", "中英短句翻译", "English–Chinese translation", "Qwen2.5-0.5B", "AI Examples", "#examples/translate", "deploy", "#examples/language"],
-        ["example-chat", "examples", "大模型对话", "LLM Chat", "Qwen2.5-0.5B", "AI Examples", "#examples/chat", "deploy", "#examples/language"],
-        ["example-embedding", "examples", "文本向量化", "Text embeddings", "all-MiniLM-L6-v2", "AI Examples", "#examples/embedding", "deploy", "#examples/language"],
-        ["example-rerank", "examples", "文本重排", "Document reranking", "Qwen2.5-0.5B-Instruct", "AI Examples", "#examples/rerank", "deploy", "#examples/language"]
-    ]);
-    window.sdkDocIndex = articles.map(([id, group, title, english, keywords]) =>
-        ({title, english, keywords: [title, english, keywords].join(' '), href: '?doc=' + encodeURIComponent(id) + '#docs'}));
+    window.sdkDocIndex = articles.map(([id, , title, english, keywords, , target]) =>
+        ({title, english, target, keywords: [title, english, keywords].join(' '), href: '?doc=' + encodeURIComponent(id) + '#docs'}));
     const articleById = new Map(articles.map(article => [article[0], article]));
     const translations = {
         zh: {
-            title: '开发文档', intro: '多平台 SDK、系统部署与端侧推理', language: '语言', version: 'Rockchip SDK',
+            title: '开发文档', intro: '安装、模型下载、原生 SDK 与应用示例', language: '语言',
             navigation: '文档分类', search: '搜索标题或正文', noResults: '找不到匹配的文档。', toc: '本页目录',
-            reference: '版本与来源', related: '相关 API 与指南', openapi: 'OpenAPI 规范',
+            reference: '相关入口', related: '相关 API 与指南', openapi: 'OpenAPI 规范',
             loading: '正在加载文档…', failed: '无法加载文档。', retry: '重试', copy: '复制', copied: '已复制',
-            copyError: '请选择并手动复制', legacy: 'YOLO26 从 Model Zoo 2.4.2 起提供。此文的示例使用 2.5.0。',
-            showCurrent: '切换到 2.5.0', previous:'上一篇', next:'下一篇', expand:'专注阅读', close:'退出专注',
+            copyError: '请选择并手动复制',
+            previous:'上一篇', next:'下一篇', expand:'专注阅读', close:'退出专注',
             link:'复制链接', wrap:'自动换行', results:'条结果', tryExample:'打开示例', top:'返回顶部',
         },
         en: {
-            title: 'Documentation', intro: 'Multi-platform SDK, deployment and on-device inference',
-            language: 'Language', version: 'Rockchip SDK', navigation: 'Browse docs', search: 'Search docs',
-            noResults: 'No matching documents.', toc: 'On this page', reference: 'Version & sources', related: 'Related APIs & guides',
+            title: 'Documentation', intro: 'Setup, model downloads, native SDK and application examples',
+            language: 'Language', navigation: 'Browse docs', search: 'Search docs',
+            noResults: 'No matching documents.', toc: 'On this page', reference: 'Open in the kit', related: 'Related APIs & guides',
             openapi: 'OpenAPI specification', loading: 'Loading documentation…',
             failed: 'Could not load the document.', retry: 'Retry', copy: 'Copy', copied: 'Copied',
-            copyError: 'Select and copy the text manually', legacy: 'YOLO26 was added in Model Zoo 2.4.2. This guide uses 2.5.0.',
-            showCurrent: 'Switch to 2.5.0', previous:'Previous', next:'Next', expand:'Focus mode', close:'Exit focus',
+            copyError: 'Select and copy the text manually',
+            previous:'Previous', next:'Next', expand:'Focus mode', close:'Exit focus',
             link:'Copy link', wrap:'Wrap lines', results:'results', tryExample:'Open example', top:'Back to top',
         },
     };
@@ -119,26 +105,10 @@
         return result;
     }
 
-    function storeSetting(name, value) {
-        try {
-            localStorage.setItem(`ai-docs-${name}`, value);
-        } catch {
-            // The document remains usable with browser storage disabled.
-        }
-    }
-
-    function setting(name) {
-        try {
-            return localStorage.getItem(`ai-docs-${name}`);
-        } catch {
-            return null;
-        }
-    }
-
     function markdownFor(language, id) {
         const key = `${language}/${id}`;
         if (!cachedMarkdown.has(key)) {
-            cachedMarkdown.set(key, fetch(`/assets/sdk-docs/${key}.md?v=desktop1`).then(response => {
+            cachedMarkdown.set(key, fetch(`/assets/sdk-docs/${key}.md?v=${encodeURIComponent(kitVersion || 'local')}`).then(response => {
                 if (!response.ok) throw new Error(`HTTP ${response.status}`);
                 return response.text();
             }).catch(error => {
@@ -283,7 +253,7 @@
         constructor(host) {
             this.host = host;
             this.language = window.sdkLocale.get();
-            this.closed = new Set(['examples']);
+            this.closed = new Set(['vision', 'audio', 'language']);
             this.reading = false;
             this.visibleAnchor = null;
             window.sdkLocale.subscribe(value => {
@@ -312,7 +282,6 @@
                     this.search.focus();
                 } else if (event.key === 'Escape' && this.reading) this.focusMode(false);
             });
-            this.version = versions.includes(setting('version')) ? setting('version') : versions[0];
             this.current = articles[0];
             this.query = '';
             this.mobileNavigationOpen = false;
@@ -335,13 +304,8 @@
             headingCopy.append(element('h1', '', this.labels.title), element('p', '', this.labels.intro));
             headingBody.append(headingCopy);
             const settings = element('div', 'sdk-docs-settings');
-            settings.append(
-                this.selectSetting(this.labels.version, versions.map(version => [version, `v${version}`]), this.version, value => {
-                    this.version = value;
-                    storeSetting('version', value);
-                    this.showFromLocation();
-                }),
-            );
+            const target = [soc, pcie].filter(Boolean).join(' + ');
+            settings.append(element('span', 'docs-context', [target, kitVersion && 'v' + kitVersion].filter(Boolean).join(' · ')));
             this.focusButton = element('button','btn docs-focus');
             this.focusButton.type = 'button';
             this.focusMode(this.reading);
@@ -420,20 +384,6 @@
             this.navigationToggle.setAttribute('aria-expanded', String(open));
         }
 
-        selectSetting(label, options, current, onChange) {
-            const field = element('label', 'sdk-docs-setting', label);
-            const select = element('select');
-            for (const [value, text] of options) {
-                const option = element('option', '', text);
-                option.value = value;
-                select.append(option);
-            }
-            select.value = current;
-            select.addEventListener('change', () => onChange(select.value));
-            field.append(select);
-            return field;
-        }
-
         async indexContent(language) {
             if (this.index?.language !== language) {
                 const entries = await Promise.all(articles.map(async ([id]) => {
@@ -510,7 +460,9 @@
             this.visibleAnchor = null;
             this.closed.delete(article[1]);
             const renderId = ++this.renderCount;
-            const [id, , , , system, sourceName, source, related, api, additionalSources] = article;
+            const [id, , , , system, related, target] = article;
+            const example = target.startsWith('#examples/');
+            const available = !example || !supported || supported.has(target.slice('#examples/'.length));
             const labels = this.labels;
             this.renderNavigation();
             this.article.replaceChildren(element('p', 'sdk-docs-empty', labels.loading));
@@ -520,10 +472,15 @@
             try {
                 const [renderer, markdown] = await Promise.all([markdownRenderer(), markdownFor(this.language, id)]);
                 if (renderId !== this.renderCount) return;
-                this.article.innerHTML = renderer.render(markdown.replaceAll('{{sdk}}', this.version));
-                for (const sourceLink of this.article.querySelectorAll('a[href^="https://"]')) {
-                    sourceLink.target = '_blank';
-                    sourceLink.rel = 'noopener noreferrer';
+                this.article.innerHTML = renderer.render(markdown.replaceAll('http://127.0.0.1:8088', location.origin));
+                for (const sourceLink of this.article.querySelectorAll('a[href]')) {
+                    const doc = /^([a-z0-9-]+)\.md$/.exec(sourceLink.getAttribute('href'))?.[1];
+                    if (articleById.has(doc)) {
+                        sourceLink.replaceWith(docsLink(sourceLink.textContent, doc, () => this.navigate(doc)));
+                    } else if (sourceLink.origin !== location.origin) {
+                        sourceLink.target = '_blank';
+                        sourceLink.rel = 'noopener noreferrer';
+                    }
                 }
                 const category = groups[article[1]];
                 const tools = element('div','docs-article-tools');
@@ -531,17 +488,10 @@
                 context.prepend(icon(category[2]));
                 tools.append(context,copyButton(labels.link,labels,()=>docsUrl(id,this.visibleAnchor).href,'link'));
                 this.article.prepend(tools);
-                if (id === 'yolo26' && this.version !== versions[0]) {
-                    const notice = element('div', 'sdk-docs-version-note', labels.legacy);
-                    const button = element('button', 'sdk-docs-copy', labels.showCurrent);
-                    button.type = 'button';
-                    button.addEventListener('click', () => {
-                        this.version = versions[0];
-                        storeSetting('version', this.version);
-                        this.renderFrame();
-                        this.showFromLocation();
-                    });
-                    notice.append(button);
+                if (!available) {
+                    const notice = element('p', 'sdk-docs-version-note', t(
+                        '当前设备未提供这个应用。可阅读接入说明，或在模型库查看本机支持的模型。',
+                        'This application is unavailable on this device. See Model Hub for compatible models.'));
                     this.article.querySelector('h1')?.after(notice);
                 }
                 addCodeControls(this.article, labels);
@@ -559,7 +509,7 @@
                     pager.append(button);
                 }
                 this.article.append(pager);
-                this.renderReference({ id, system, sourceName, source, related, api, anchor, additionalSources });
+                this.renderReference({ system, related, target, example, available, anchor });
                 if (focusArticle && !this.host.classList.contains('hidden')) {
                     this.article.focus({ preventScroll: true });
                     const target = this.article.querySelector(`#${CSS.escape(anchor || 'sdk-docs-start')}`) || this.article;
@@ -584,7 +534,8 @@
             }
         }
 
-        renderReference({ id, system, sourceName, source, related, api, anchor: currentAnchor, additionalSources = [] }) {
+        renderReference({ system, related, target, example, available, anchor: currentAnchor }) {
+            const id = this.current[0];
             const outline = element('details', 'sdk-docs-outline');
             outline.open = window.matchMedia('(min-width: 1181px)').matches || Boolean(currentAnchor);
             outline.append(element('summary', 'sdk-docs-outline-title', this.labels.toc));
@@ -611,16 +562,15 @@
             const references = element('div', 'sdk-docs-meta');
             references.append(
                 element('h2', '', this.labels.reference),
-                element('p', '', system.includes('RKNN') && !/^RKNN Model Zoo/.test(system)
-                    ? `${system} v${this.version}` : system),
-                link(source.startsWith('#') ? this.labels.tryExample : sourceName, source.replaceAll('{{sdk}}', this.version)),
-                ...additionalSources.map(([label, url]) => link(label, url)),
+                element('p', '', system),
+                available ? link(example ? this.labels.tryExample : t(...platformLinks[target]), target)
+                          : link(t(...platformLinks['#models']), '#models'),
             );
             const relatedLinks = element('div', 'sdk-docs-meta');
             relatedLinks.append(
                 element('h2', '', this.labels.related),
                 docsLink(this.title(articleById.get(related)), related, () => this.navigate(related)),
-                link(platformLinks[api] ? t(...platformLinks[api]) : this.labels.openapi, api),
+                link(this.labels.openapi, '/openapi.json'),
             );
             const metadata = element('div', 'sdk-docs-reference-links');
             metadata.append(references, relatedLinks);

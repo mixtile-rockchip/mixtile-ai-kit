@@ -196,7 +196,8 @@
     localize(signal, () => action.replaceChildren(icon("plus"), t("自定义分类", "Custom classifier")));
     return action;
   }
-  const guideURL = row => "?doc=example-" + encodeURIComponent(row.id) + "#docs";
+  const guideURL = row => window.sdkDocIndex?.find(doc => doc.target === "#examples/" + row.id)?.href
+    || "?doc=example-" + encodeURIComponent(row.id) + "#docs";
   function previewNote(signal) {
     const note = node("div", "", "ex-preview-note");
     localize(signal, () => note.replaceChildren(icon("info"), t(
@@ -1194,11 +1195,9 @@
     const picker = device === "rk1820" ? window.rk1820Apps.videoPicker(row, model, signal)
                                        : window.appChoices.picker(row, model, signal);
     if (row.id === "classification") headActions.append(classifierLink(signal));
-    if (row.id !== "ocr" && device !== "rk1820") {
-      const docs = link("", guideURL(row), "ex-action ex-guide");
-      localize(signal, () => docs.replaceChildren(icon("book"), t("使用文档", "Guide")));
-      headActions.append(docs);
-    }
+    const docs = link("", guideURL(row), "ex-action ex-guide");
+    localize(signal, () => docs.replaceChildren(icon("book"), t("使用文档", "Guide")));
+    headActions.append(docs);
     if (!capabilities.ui_only && row.state === "builtin") {
       const operation = {
         "image-detection": "inferImage", video: "example_video_start", asr: "example_asr_live",
@@ -1649,7 +1648,7 @@
         if (row.task === "video" || (pose && path.split("/")[2] !== "photo")) {
           return details({...row, id:row.task}, signal, notice, "rk1820");
         }
-        window.rk1820Apps.mount(host, row, signal);
+        window.rk1820Apps.mount(host, row, signal, guideURL(item));
         if (pose) host.querySelector("form").before(poseViews(true, "rk1820", signal));
         return;
       }

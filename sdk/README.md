@@ -5,6 +5,10 @@ RK3588 board. Both programs call `librknnrt.so` directly. Docker supplies
 the development files once. The compiled programs run without the portal,
 an HTTP connection or an API token.
 
+On an RK3588 host with RK1820 cards, these examples use the host NPU.
+See [RK1820 accelerators](../portal/web/assets/sdk-docs/en/rk1820.md)
+for card selection and RKNN3 runtime setup.
+
 | Example | Input | Result |
 | --- | --- | --- |
 | [Inspect a model in C](#inspect-a-model-in-c) | A board-compatible `.rknn` file | Runtime and driver versions, input and output counts |

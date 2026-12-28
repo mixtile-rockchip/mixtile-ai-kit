@@ -20,14 +20,14 @@
     overview: "仪表盘 实时监控 温度 CPU NPU network memory temperature live storage trends", device: "设备监控 环境检查 runtime sensors diagnostics", tasks: "任务中心 队列 jobs queue",
     models: "模型库 模型下载 导入 已安装 download import installed packages", convert: "模型转换 ONNX RKNN INT8 FP16",
     Vision: "视觉 图像", Language: "语言 对话 LLM", Audio: "声音 语音 音频",
-    sdk: "在线 离线 部署 安装 快速上手 C++ Docker 验收报告 online offline deployment install download report", docs: "开发文档 manual guides",
+    sdk: "部署 安装 快速上手 C++ Docker deployment install download", docs: "开发文档 manual guides",
     api: "接口 调试 Key OpenAPI", benchmark: "性能 基准测试 latency throughput", settings: "设置 主题 侧栏 语言 偏好 theme sidebar preferences shortcuts language",
   };
   const pages = [...document.querySelectorAll(".side a.nav")].map(link => ({
     get title() {return link.textContent.trim();}, href: link.hash, keywords: [link.dataset.search, aliases[link.dataset.category || link.dataset.page]].join(" "),
     get group() {return t("页面","Page");}, icon:link.querySelector("use").getAttribute("href").split("#")[1],
   }));
-  const docs = document.documentElement.dataset.soc ? [] : (window.sdkDocIndex || []).map(row => ({...row, get title(){return t(row.title,row.english);}, get group(){return t("文档","Guide");}, icon:"book"}));
+  const docs = (window.sdkDocIndex || []).map(row => ({...row, get title(){return t(row.title,row.english);}, get group(){return t("文档","Guide");}, icon:"book"}));
   let examples, selected;
   subscribe(() => { if (dialog.open) render(true); });
   function select(index) {
